@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; color: #1c2733;
+       background: #ffffff; line-height: 1.5; }
+header { background: #12304f; color: #ffffff; padding: 28px 24px 0; }
+header > *, main { max-width: 960px; margin-left: auto; margin-right: auto; }
+header h1 { margin-top: 0; margin-bottom: 4px; font-size: 28px; }
+header p { margin-top: 0; margin-bottom: 18px; color: #cfdceb; }
+nav { display: flex; gap: 8px; }
+nav a { color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 6px 6px 0 0; }
+nav a:hover { background: #1f4a75; }
+nav a.active { background: #ffffff; color: #12304f; font-weight: 600; }
+main { padding: 24px; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+img { width: 100%; height: auto; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #dfe5ec; }
+th { color: #556270; font-size: 14px; }
+.tag { padding: 2px 10px; border-radius: 4px; font-weight: 600; }
+.BUY { background: #d9f2e0; color: #0b5c26; }
+.SELL { background: #fbdedc; color: #96201b; }
+.WAIT { background: #e8ecf1; color: #3b4753; }
+.note { color: #5b6875; font-size: 14px; }
+.warning { color: #96201b; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 16px; }
+.box { border: 1px solid #cfd8e1; border-radius: 8px; padding: 8px 20px; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+           gap: 16px 32px; margin-bottom: 12px; }
+label { display: block; }
+.inline { display: inline-block; margin-right: 20px; }
+input[type=range] { width: 100%; accent-color: #257de0; }
+select, input[type=date] { display: block; font: inherit; padding: 8px; min-width: 180px;
+                           border: 1px solid #aab6c2; border-radius: 6px; background: #ffffff; }
+button { font: inherit; font-weight: 600; padding: 9px 18px; border: 1px solid #1b64be;
+         border-radius: 6px; background: #1b64be; color: #ffffff; cursor: pointer; }
+button.second { background: #ffffff; color: #1b64be; }
+button:hover { background: #12304f; color: #ffffff; }

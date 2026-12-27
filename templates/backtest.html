@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>How it performed on data it had never seen</h2>
+<p>January 2023 to December 2026. It fell less than the market, but it also earned less than
+  simply holding.</p>
+<img src="/results/account_test.png" alt="Account value of the system and two benchmarks">
+<img src="/results/monthly_test.png" alt="Profit in each month compared with the 1% target">
+<div class="scroll">
+<table>
+  <tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr>
+  {% for line in lines %}
+  <tr>{% for value in line %}<td>{{ value }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Change the situation and see what the system does</h2>
+
+<!-- Form 1: choose the stock and the day -->
+<form method="get" action="/learn" class="row">
+  <label>Stock
+    <select name="stock">
+      {% for name in stocks %}
+      <option {% if name == stock %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Start from this day
+    <input type="date" name="date" value="{{ date }}" min="{{ first_day }}" max="{{ last_day }}">
+  </label>
+  <button class="second">Load this day</button>
+</form>
+
+<img src="/chart?stock={{ stock }}&date={{ date }}" alt="Price and 200-day average of {{ stock }}">
+<p class="note">{{ stock }} up to {{ date }}. Old prices are adjusted for splits and dividends,
+  so they can look lower than the price on that day.</p>
+
+<!-- Form 2: change the factors and guess -->
+<form method="post" action="/learn#answer" class="box">
+  <input type="hidden" name="stock" value="{{ stock }}">
+  <input type="hidden" name="date" value="{{ date }}">
+
+  <h3>1. Change anything you like</h3>
+  <p class="note">The sliders start at the real values.</p>
+  <div class="sliders">
+    <label>Price compared with its 200-day average: <b><output>{{ values.trend }}</output>%</b>
+      <input type="range" name="trend" min="-50" max="50" step="0.1" value="{{ values.trend }}">
+    </label>
+    <label>Price change in the last 3 months: <b><output>{{ values.momentum }}</output>%</b>
+      <input type="range" name="momentum" min="-50" max="50" step="0.1" value="{{ values.momentum }}">
+    </label>
+    <label>RSI (low = fell fast, high = rose fast): <b><output>{{ values.rsi }}</output></b>
+      <input type="range" name="rsi" min="0" max="100" step="0.1" value="{{ values.rsi }}">
+    </label>
+    <label>VIX (market fear): <b><output>{{ values.vix }}</output></b>
+      <input type="range" name="vix" min="9" max="85" step="0.1" value="{{ values.vix }}">
+    </label>
+  </div>
+  <label class="inline">
+    <input type="checkbox" name="payday" value="1" {% if values.payday %}checked{% endif %}>
+    Near a payday (mid-month or month end)
+  </label>
+
+  <h3>2. Your turn first: what should the system do?</h3>
+  {% for choice in ["BUY", "SELL", "WAIT"] %}
+  <label class="inline">
+    <input type="radio" name="guess" value="{{ choice }}" required
+           {% if guess == choice %}checked{% endif %}> {{ choice }}
+  </label>
+  {% endfor %}
+  <p><button>Show the answer</button></p>
+  {% if message %}<p class="warning">{{ message }}</p>{% endif %}
+</form>
+
+{% if answer %}
+<section id="answer">
+  <h2>3. The system says <span class="tag {{ answer.decision }}">{{ answer.decision }}</span></h2>
+  <p>{% if answer.correct %}You chose the same.{% else %}You chose {{ guess }}.{% endif %}
+    {{ answer.why }}</p>
+
+  <div class="scroll">
+  <table>
+    <tr><th>Factor</th><th>Vote</th><th>What it means</th></tr>
+    {% for vote in answer.votes %}
+    <tr><td>{{ vote.name }}</td><td>{{ vote.vote }}</td><td>{{ vote.meaning }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+
+  <h3>What you changed</h3>
+  {% if answer.changes %}
+  <p>{{ answer.changes | join(", ") }}. On the real day the system said {{ answer.real_decision }}.</p>
+  {% else %}
+  <p>No votes changed, so the decision is the same as on the real day.</p>
+  {% endif %}
+
+  <h3>What happened after similar days?</h3>
+  {% if answer.similar.count < 100 %}
+  <p>Only {{ answer.similar.count }} similar cases in 2017 to 2022. That is too few to learn from.</p>
+  {% else %}
+  <p>The same five votes appeared {{ answer.similar.count }} times in 2017 to 2022. Ten trading
+    days later the price was higher {{ answer.similar.went_up }}% of the time, and the average
+    change was {{ answer.similar.average_return }}%. For all days it was
+    {{ answer.similar.normal_up }}% and {{ answer.similar.normal_return }}%.</p>
+  {% endif %}
+  <p class="note">This is history, not a prediction. A good decision can still lose money.
+    For learning only, not financial advice.</p>
+</section>
+{% endif %}
+
+<script>
+  // Show the new number next to a slider while it moves.
+  const sliders = document.querySelectorAll("input[type=range]");
+  for (const slider of sliders) {
+    slider.addEventListener("input", function () {
+      slider.parentElement.querySelector("output").textContent = slider.value;
+    });
+  }
+</script>
+{% endblock %}

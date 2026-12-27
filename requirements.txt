@@ -1,0 +1,5 @@
+pandas>=2.2
+scikit-learn
+matplotlib>=3.6
+flask
+gunicorn>=22; sys_platform != "win32"

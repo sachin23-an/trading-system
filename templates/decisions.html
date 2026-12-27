@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Decisions after the close on {{ date }}</h2>
+<div class="scroll">
+<table>
+  <tr><th>Stock</th><th>Decision</th><th>Reason</th></tr>
+  {% for line in lines %}
+  <tr>
+    <td>{{ line.stock }}</td>
+    <td><span class="tag {{ line.decision }}">{{ line.decision }}</span></td>
+    <td>{{ line.reason }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<p class="note">Trades happen at the next open. WAIT means keep the stock if we own it,
+  or stay out if we do not.</p>
+{% endblock %}

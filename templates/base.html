@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5-Factor Trading Decision System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>5-Factor Trading Decision System</h1>
+    <p>Five factors vote on 10 US stocks. The system decides, and shows you why.</p>
+    <nav>
+      <a href="/" {% if request.path == "/" %}class="active"{% endif %}>Decisions</a>
+      <a href="/backtest" {% if request.path == "/backtest" %}class="active"{% endif %}>Backtest</a>
+      <a href="/learn" {% if request.path == "/learn" %}class="active"{% endif %}>Learn</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
