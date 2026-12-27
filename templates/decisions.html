@@ -1,18 +1,158 @@
 {% extends "base.html" %}
+{% block title %}Signals · 5-Factor Trading Decision System{% endblock %}
 {% block content %}
-<h2>Decisions after the close on {{ date }}</h2>
-<div class="scroll">
-<table>
-  <tr><th>Stock</th><th>Decision</th><th>Reason</th></tr>
-  {% for line in lines %}
-  <tr>
-    <td>{{ line.stock }}</td>
-    <td><span class="tag {{ line.decision }}">{{ line.decision }}</span></td>
-    <td>{{ line.reason }}</td>
-  </tr>
-  {% endfor %}
-</table>
+<section class="page-hero">
+  <div>
+    <div class="eyebrow">Daily Signal Monitor · Close {{ date }}</div>
+    <h1>Market Decisions &amp; Factor Votes</h1>
+    <p>Five transparent rules vote <span class="mono">+1</span>, <span class="mono">0</span>, or <span class="mono">-1</span> on 10 large-cap US stocks. Decisions execute at the next market open.</p>
+  </div>
+  <a href="/learn" class="btn btn-primary">Try Interactive Learn Lab →</a>
+</section>
+
+<section class="kpi-grid">
+  <div class="kpi-card accent-buy">
+    <div class="kpi-label">Buy Signals</div>
+    <div class="kpi-value pos">{{ summary.buy }}<span style="font-size:15px;color:var(--muted);font-weight:500;"> / {{ summary.total }}</span></div>
+    <div class="kpi-sub">Score &ge; +{{ summary.buy_score }} at close</div>
+  </div>
+  <div class="kpi-card accent-wait">
+    <div class="kpi-label">Wait Signals</div>
+    <div class="kpi-value neu">{{ summary.wait }}<span style="font-size:15px;color:var(--muted);font-weight:500;"> / {{ summary.total }}</span></div>
+    <div class="kpi-sub">Hold if owned, else stay out</div>
+  </div>
+  <div class="kpi-card accent-sell">
+    <div class="kpi-label">Sell Signals</div>
+    <div class="kpi-value {% if summary.sell > 0 %}neg{% endif %}">{{ summary.sell }}<span style="font-size:15px;color:var(--muted);font-weight:500;"> / {{ summary.total }}</span></div>
+    <div class="kpi-sub">Score &le; {{ summary.sell_score }} exit rule</div>
+  </div>
+  <div class="kpi-card accent-blue">
+    <div class="kpi-label">Market Regime (VIX)</div>
+    <div class="kpi-value">{{ summary.vix }}</div>
+    <div class="kpi-sub">
+      {{ summary.vix_label }} · SPY ${{ "%.2f"|format(summary.spy_close) }}
+      <span class="{% if summary.spy_change >= 0 %}pos{% else %}neg{% endif %} mono">({{ "%+.2f"|format(summary.spy_change) }}%)</span>
+    </div>
+  </div>
+</section>
+
+<div class="rule-strip">
+  <div class="rule-pill"><strong>BUY</strong> Score &ge; +{{ summary.buy_score }}</div>
+  <div class="rule-pill"><strong>SELL</strong> Score &le; {{ summary.sell_score }}</div>
+  <div class="rule-pill"><strong>STOP</strong> {{ summary.stop_atr }}&times; ATR below entry</div>
+  <div class="rule-pill"><strong>RISK</strong> {{ summary.risk_pct }}% / trade · Max {{ "%.0f"|format(summary.max_dd_pct) }}% drawdown</div>
+  <div class="rule-pill"><strong>COST</strong> {{ summary.cost_pct }}% each side</div>
+  <div class="rule-pill"><strong>PAYDAY</strong> {% if summary.payday %}<span class="pos">Active window</span>{% else %}Off{% endif %}</div>
 </div>
-<p class="note">Trades happen at the next open. WAIT means keep the stock if we own it,
-  or stay out if we do not.</p>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">10-Stock Factor Vote Matrix</h2>
+      <p class="card-subtitle">Inspect each factor vote, latest adjusted close, estimated stop-loss, and jump straight into the Learn Lab.</p>
+    </div>
+    <div class="toolbar">
+      <div class="filter-group" role="group" aria-label="Filter decisions">
+        <button class="filter-btn active" type="button" data-filter="ALL">All ({{ summary.total }})</button>
+        <button class="filter-btn" type="button" data-filter="BUY">BUY ({{ summary.buy }})</button>
+        <button class="filter-btn" type="button" data-filter="WAIT">WAIT ({{ summary.wait }})</button>
+        <button class="filter-btn" type="button" data-filter="SELL">SELL ({{ summary.sell }})</button>
+      </div>
+      <input type="search" id="tickerSearch" class="search-input" placeholder="Search ticker or sector...">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="signalsTable">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Close / 1D</th>
+          <th>5-Factor Breakdown</th>
+          <th>Total Score</th>
+          <th>Decision</th>
+          <th>Est. Stop ({{ summary.stop_atr }}&times;ATR)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+        <tr data-decision="{{ line.decision }}" data-search="{{ line.stock }} {{ line.company }} {{ line.sector }}">
+          <td>
+            <div class="ticker-cell">
+              <span class="ticker-code">{{ line.stock }}</span>
+              <span class="ticker-meta">{{ line.company }} · {{ line.sector }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="price-cell">
+              <span class="price-main">${{ "%.2f"|format(line.close) }}</span>
+              <span class="price-chg {% if line.change_pct >= 0 %}pos{% else %}neg{% endif %}">{{ "%+.2f"|format(line.change_pct) }}%</span>
+            </div>
+          </td>
+          <td>
+            <div class="votes-row">
+              {% for v in line.votes %}
+              <div class="vote-chip {% if v.vote > 0 %}v-pos{% elif v.vote < 0 %}v-neg{% else %}v-zero{% endif %}" title="{{ v.name }}: {{ v.value_text }} (vote {{ v.vote_text }})">
+                <span class="vc-label">{{ v.label }}</span>
+                <span class="vc-score">{{ v.vote_text }}</span>
+                <span class="vc-val">{{ v.value_text }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            <div class="score-box">
+              <div class="score-num {% if line.score >= summary.buy_score %}pos{% elif line.score <= summary.sell_score %}neg{% else %}neu{% endif %}">
+                {% if line.score > 0 %}+{% endif %}{{ line.score }} / 5
+              </div>
+              <div class="score-track">
+                <div class="score-fill {{ line.decision }}" style="width: {{ line.score_pct }}%;"></div>
+              </div>
+            </div>
+          </td>
+          <td><span class="tag {{ line.decision }}">{{ line.decision }}</span></td>
+          <td class="mono" style="color:var(--text-secondary);white-space:nowrap;">${{ "%.2f"|format(line.stop_est) }}</td>
+          <td style="text-align:right;white-space:nowrap;">
+            <a href="/learn?stock={{ line.stock }}&amp;date={{ date }}" class="btn btn-ghost btn-sm">Inspect →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const search = document.getElementById('tickerSearch');
+    const rows = document.querySelectorAll('#signalsTable tbody tr');
+    let activeFilter = 'ALL';
+
+    function applyFilter() {
+      const q = search.value.trim().toLowerCase();
+      rows.forEach((row) => {
+        const dec = row.dataset.decision;
+        const text = row.dataset.search.toLowerCase();
+        const matchDec = activeFilter === 'ALL' || dec === activeFilter;
+        const matchText = !q || text.includes(q);
+        row.style.display = matchDec && matchText ? '' : 'none';
+      });
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        applyFilter();
+      });
+    });
+
+    search.addEventListener('input', applyFilter);
+  })();
+</script>
 {% endblock %}

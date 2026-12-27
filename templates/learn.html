@@ -1,106 +1,323 @@
 {% extends "base.html" %}
+{% block title %}Learn Lab · 5-Factor Trading Decision System{% endblock %}
 {% block content %}
-<h2>Change the situation and see what the system does</h2>
+<section class="page-hero">
+  <div>
+    <div class="eyebrow">Interactive Decision Simulator</div>
+    <h1>Learn Lab: Test &amp; Guess the Signal</h1>
+    <p>Pick any stock and historical date, tweak the five factors, predict the engine's call first, then see every vote explained with historical probabilities.</p>
+  </div>
+  <div class="tag-subtle">{{ stock }} · {{ company }} · ${{ "%.2f"|format(real_price) }}</div>
+</section>
 
-<!-- Form 1: choose the stock and the day -->
-<form method="get" action="/learn" class="row">
-  <label>Stock
-    <select name="stock">
-      {% for name in stocks %}
-      <option {% if name == stock %}selected{% endif %}>{{ name }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <label>Start from this day
-    <input type="date" name="date" value="{{ date }}" min="{{ first_day }}" max="{{ last_day }}">
-  </label>
-  <button class="second">Load this day</button>
-</form>
+<section class="card">
+  <div class="card-body controls-bar">
+    <form method="get" action="/learn" class="controls-form">
+      <div class="field">
+        <label for="stockSelect">Stock</label>
+        <select id="stockSelect" name="stock">
+          {% for name in stocks %}
+          <option value="{{ name }}" {% if name == stock %}selected{% endif %}>{{ name }} — {{ stock_info[name][0] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="dateInput">Start from date</label>
+        <input id="dateInput" type="date" name="date" value="{{ date }}" min="{{ first_day }}" max="{{ last_day }}">
+      </div>
+      <button class="btn btn-primary" type="submit">Load Day</button>
+    </form>
 
-<img src="/chart?stock={{ stock }}&date={{ date }}" alt="Price and 200-day average of {{ stock }}">
-<p class="note">{{ stock }} up to {{ date }}. Old prices are adjusted for splits and dividends,
-  so they can look lower than the price on that day.</p>
+    <div class="field">
+      <label>Quick Market Regimes</label>
+      <div class="presets">
+        {% for p in quick_dates %}
+        <a href="/learn?stock={{ stock }}&amp;date={{ p.date }}" class="preset-chip">{{ p.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
 
-<!-- Form 2: change the factors and guess -->
-<form method="post" action="/learn#answer" class="box">
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ stock }} Price vs 200-Day Moving Average</h2>
+      <p class="card-subtitle">Up to {{ date }} · Adjusted for splits &amp; dividends (hover for exact values)</p>
+    </div>
+    {% if real_avg %}
+    <div class="mono" style="font-size:12.5px;color:var(--text-secondary);">
+      Close <strong style="color:#38bdf8;">${{ "%.2f"|format(real_price) }}</strong> · 200DMA <strong style="color:#f59e0b;">${{ "%.2f"|format(real_avg) }}</strong>
+    </div>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <div class="chart-box short">
+      <canvas id="learnChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<form method="post" action="/learn#answer">
   <input type="hidden" name="stock" value="{{ stock }}">
   <input type="hidden" name="date" value="{{ date }}">
 
-  <h3>1. Change anything you like</h3>
-  <p class="note">The sliders start at the real values.</p>
-  <div class="sliders">
-    <label>Price compared with its 200-day average: <b><output>{{ values.trend }}</output>%</b>
-      <input type="range" name="trend" min="-50" max="50" step="0.1" value="{{ values.trend }}">
-    </label>
-    <label>Price change in the last 3 months: <b><output>{{ values.momentum }}</output>%</b>
-      <input type="range" name="momentum" min="-50" max="50" step="0.1" value="{{ values.momentum }}">
-    </label>
-    <label>RSI (low = fell fast, high = rose fast): <b><output>{{ values.rsi }}</output></b>
-      <input type="range" name="rsi" min="0" max="100" step="0.1" value="{{ values.rsi }}">
-    </label>
-    <label>VIX (market fear): <b><output>{{ values.vix }}</output></b>
-      <input type="range" name="vix" min="9" max="85" step="0.1" value="{{ values.vix }}">
-    </label>
-  </div>
-  <label class="inline">
-    <input type="checkbox" name="payday" value="1" {% if values.payday %}checked{% endif %}>
-    Near a payday (mid-month or month end)
-  </label>
+  <div class="learn-grid">
+    <section class="card" style="margin-bottom:0;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">1. Adjust the 5 Factors</h2>
+          <p class="card-subtitle">Sliders initialize at the real values from {{ date }}.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="slider-list">
+          <div class="slider-item">
+            <div class="slider-head">
+              <div>
+                <div class="slider-name">Trend vs 200-Day Average</div>
+                <div class="slider-desc">Above 0% votes +1 · Below 0% votes -1</div>
+              </div>
+              <span class="slider-val"><output id="out-trend">{{ values.trend }}</output>%</span>
+            </div>
+            <input type="range" name="trend" min="-50" max="50" step="0.1" value="{{ values.trend }}" data-out="out-trend">
+            <div class="range-bounds"><span>-50%</span><span>0%</span><span>+50%</span></div>
+          </div>
 
-  <h3>2. Your turn first: what should the system do?</h3>
-  {% for choice in ["BUY", "SELL", "WAIT"] %}
-  <label class="inline">
-    <input type="radio" name="guess" value="{{ choice }}" required
-           {% if guess == choice %}checked{% endif %}> {{ choice }}
-  </label>
-  {% endfor %}
-  <p><button>Show the answer</button></p>
-  {% if message %}<p class="warning">{{ message }}</p>{% endif %}
+          <div class="slider-item">
+            <div class="slider-head">
+              <div>
+                <div class="slider-name">3-Month Momentum</div>
+                <div class="slider-desc">&gt; +3% votes +1 · &lt; -3% votes -1 · Between votes 0</div>
+              </div>
+              <span class="slider-val"><output id="out-momentum">{{ values.momentum }}</output>%</span>
+            </div>
+            <input type="range" name="momentum" min="-50" max="50" step="0.1" value="{{ values.momentum }}" data-out="out-momentum">
+            <div class="range-bounds"><span>-50%</span><span>0%</span><span>+50%</span></div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <div>
+                <div class="slider-name">RSI (14-Day)</div>
+                <div class="slider-desc">&lt; 35 cheap (+1) · &gt; 70 overheated (-1)</div>
+              </div>
+              <span class="slider-val"><output id="out-rsi">{{ values.rsi }}</output></span>
+            </div>
+            <input type="range" name="rsi" min="0" max="100" step="0.1" value="{{ values.rsi }}" data-out="out-rsi">
+            <div class="range-bounds"><span>0</span><span>35 / 70</span><span>100</span></div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <div>
+                <div class="slider-name">VIX (Market Fear Index)</div>
+                <div class="slider-desc">&lt; 20 calm (+1) · &gt; 30 fear (-1)</div>
+              </div>
+              <span class="slider-val"><output id="out-vix">{{ values.vix }}</output></span>
+            </div>
+            <input type="range" name="vix" min="9" max="85" step="0.1" value="{{ values.vix }}" data-out="out-vix">
+            <div class="range-bounds"><span>9 (Calm)</span><span>20 / 30</span><span>85 (Panic)</span></div>
+          </div>
+
+          <label class="toggle-card">
+            <div>
+              <div class="slider-name">Payday Window (Custom Factor)</div>
+              <div class="slider-desc">Mid-month (13th–16th) or month-end (28th–3rd) adds +1 vote</div>
+            </div>
+            <input type="checkbox" name="payday" value="1" {% if values.payday %}checked{% endif %}>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:0;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">2. Make Your Call First</h2>
+          <p class="card-subtitle">Same decision engine as the full backtest.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="font-size:13px;color:var(--text-secondary);">
+          With your factor settings above, what should the system decide?
+        </div>
+
+        <div class="guess-grid">
+          <label class="guess-option opt-BUY">
+            <input type="radio" name="guess" value="BUY" required {% if guess == "BUY" %}checked{% endif %}>
+            <span class="g-title pos">BUY</span>
+            <span class="g-sub">Score &ge; +3</span>
+          </label>
+          <label class="guess-option opt-WAIT">
+            <input type="radio" name="guess" value="WAIT" required {% if guess == "WAIT" %}checked{% endif %}>
+            <span class="g-title neu">WAIT</span>
+            <span class="g-sub">0, +1, or +2</span>
+          </label>
+          <label class="guess-option opt-SELL">
+            <input type="radio" name="guess" value="SELL" required {% if guess == "SELL" %}checked{% endif %}>
+            <span class="g-title neg">SELL</span>
+            <span class="g-sub">Score &le; -1</span>
+          </label>
+        </div>
+
+        <button class="btn btn-primary" type="submit" style="width:100%;">Reveal Decision &amp; Breakdown</button>
+        {% if message %}<p class="warning-msg">{{ message }}</p>{% endif %}
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">
+          <strong style="color:var(--text-secondary);">How voting works:</strong> Each of the 5 factors casts an equal vote (+1, 0, or -1). Scores are summed at the close; trades execute at the next open with a 4&times;ATR stop-loss.
+        </div>
+      </div>
+    </section>
+  </div>
 </form>
 
 {% if answer %}
-<section id="answer">
-  <h2>3. The system says <span class="tag {{ answer.decision }}">{{ answer.decision }}</span></h2>
-  <p>{% if answer.correct %}You chose the same.{% else %}You chose {{ guess }}.{% endif %}
-    {{ answer.why }}</p>
-
-  <div class="scroll">
-  <table>
-    <tr><th>Factor</th><th>Vote</th><th>What it means</th></tr>
-    {% for vote in answer.votes %}
-    <tr><td>{{ vote.name }}</td><td>{{ vote.vote }}</td><td>{{ vote.meaning }}</td></tr>
-    {% endfor %}
-  </table>
+<section id="answer" class="card verdict-card" style="margin-top:22px;">
+  <div class="verdict-banner {{ answer.decision }}">
+    <div>
+      <div class="eyebrow" style="margin-bottom:4px;">3. Engine Verdict</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="tag lg {{ answer.decision }}">{{ answer.decision }}</span>
+        <span class="mono" style="font-size:15px;font-weight:700;">Total Score: {% if answer.score > 0 %}+{% endif %}{{ answer.score }} / 5</span>
+      </div>
+      <p style="margin:8px 0 0;color:var(--text-secondary);font-size:14px;">{{ answer.why }}</p>
+    </div>
+    <div>
+      {% if answer.correct %}
+      <span class="tag BUY">✓ Exact Match!</span>
+      {% else %}
+      <span class="tag WAIT">You guessed {{ guess }}</span>
+      {% endif %}
+    </div>
   </div>
 
-  <h3>What you changed</h3>
-  {% if answer.changes %}
-  <p>{{ answer.changes | join(", ") }}. On the real day the system said {{ answer.real_decision }}.</p>
-  {% else %}
-  <p>No votes changed, so the decision is the same as on the real day.</p>
-  {% endif %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Factor</th>
+          <th>Vote</th>
+          <th>Explanation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vote in answer.votes %}
+        <tr>
+          <td style="font-weight:600;white-space:nowrap;">{{ vote.name }}</td>
+          <td>
+            <span class="tag {% if vote.vote_int > 0 %}BUY{% elif vote.vote_int < 0 %}SELL{% else %}WAIT{% endif %}">{{ vote.vote }}</span>
+          </td>
+          <td style="color:var(--text-secondary);">{{ vote.meaning }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
-  <h3>What happened after similar days?</h3>
-  {% if answer.similar.count < 100 %}
-  <p>Only {{ answer.similar.count }} similar cases in 2017 to 2022. That is too few to learn from.</p>
-  {% else %}
-  <p>The same five votes appeared {{ answer.similar.count }} times in 2017 to 2022. Ten trading
-    days later the price was higher {{ answer.similar.went_up }}% of the time, and the average
-    change was {{ answer.similar.average_return }}%. For all days it was
-    {{ answer.similar.normal_up }}% and {{ answer.similar.normal_return }}%.</p>
-  {% endif %}
-  <p class="note">This is history, not a prediction. A good decision can still lose money.
-    For learning only, not financial advice.</p>
+  <div class="card-body" style="border-top:1px solid var(--border);">
+    <h3 class="card-title">What You Changed vs {{ date }}</h3>
+    {% if answer.changes %}
+    <div class="chip-list">
+      {% for ch in answer.changes %}
+      <span class="delta-chip">{{ ch }}</span>
+      {% endfor %}
+    </div>
+    <p style="margin:10px 0 0;font-size:13px;color:var(--muted);">On the actual day ({{ date }}), the engine decided <strong style="color:var(--text);">{{ answer.real_decision }}</strong>.</p>
+    {% else %}
+    <p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);">No votes changed from the real historical day ({{ answer.real_decision }}).</p>
+    {% endif %}
+
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
+      <h3 class="card-title">What Happened After Similar Days? (2017–2022 Design Years)</h3>
+      {% if answer.similar.count < 100 %}
+      <p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);">Only <strong style="color:var(--text);">{{ answer.similar.count }}</strong> matching cases appeared in 2017–2022 — too small a sample to draw conclusions.</p>
+      {% else %}
+      <p style="margin:8px 0 0;font-size:13.5px;color:var(--text-secondary);">
+        This exact 5-vote pattern occurred <strong class="mono" style="color:var(--text);">{{ answer.similar.count }}</strong> times. Ten trading days later, the stock finished higher <strong class="mono pos">{{ answer.similar.went_up }}%</strong> of the time with an average return of <strong class="mono">{{ "%+.2f"|format(answer.similar.average_return) }}%</strong>.
+      </p>
+      <div class="prob-compare">
+        <div class="prob-row">
+          <div class="prob-meta">
+            <span>Similar vote pattern (10-day win rate)</span>
+            <span class="mono pos">{{ answer.similar.went_up }}% · avg {{ "%+.2f"|format(answer.similar.average_return) }}%</span>
+          </div>
+          <div class="prob-track"><div class="prob-bar" style="width:{{ answer.similar.went_up }}%;"></div></div>
+        </div>
+        <div class="prob-row">
+          <div class="prob-meta">
+            <span>All days baseline (2017–2022)</span>
+            <span class="mono" style="color:var(--muted);">{{ answer.similar.normal_up }}% · avg {{ "%+.2f"|format(answer.similar.normal_return) }}%</span>
+          </div>
+          <div class="prob-track"><div class="prob-bar baseline" style="width:{{ answer.similar.normal_up }}%;"></div></div>
+        </div>
+      </div>
+      {% endif %}
+      <p style="margin:12px 0 0;font-size:12px;color:var(--muted);">Historical frequency, not a guarantee. For education only — not financial advice.</p>
+    </div>
+  </div>
 </section>
 {% endif %}
+{% endblock %}
 
+{% block scripts %}
 <script>
-  // Show the new number next to a slider while it moves.
-  const sliders = document.querySelectorAll("input[type=range]");
-  for (const slider of sliders) {
-    slider.addEventListener("input", function () {
-      slider.parentElement.querySelector("output").textContent = slider.value;
+  // Live slider value readout
+  document.querySelectorAll('input[type="range"]').forEach((slider) => {
+    slider.addEventListener('input', () => {
+      const out = document.getElementById(slider.dataset.out);
+      if (out) out.textContent = slider.value;
     });
-  }
+  });
+
+  // Interactive Chart.js price vs 200-day average
+  const series = {{ price_series_json | safe }};
+  new Chart(document.getElementById('learnChart'), {
+    type: 'line',
+    data: {
+      labels: series.labels,
+      datasets: [
+        {
+          label: '{{ stock }} Price',
+          data: series.close,
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.1)',
+          borderWidth: 2.2,
+          fill: true,
+          pointRadius: 0,
+          tension: 0.15,
+        },
+        {
+          label: '200-Day Average',
+          data: series.avg200,
+          borderColor: '#f59e0b',
+          borderWidth: 1.8,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          tension: 0.15,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#cbd5e1', usePointStyle: true, boxWidth: 8 } },
+        tooltip: {
+          backgroundColor: '#0e1525',
+          borderColor: 'rgba(148,163,184,0.28)',
+          borderWidth: 1,
+          callbacks: {
+            label: (ctx) => ctx.raw !== null ? `${ctx.dataset.label}: $${Number(ctx.raw).toFixed(2)}` : `${ctx.dataset.label}: -`,
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#8b9bb4', font: { family: 'JetBrains Mono, monospace', size: 10.5 }, maxTicksLimit: 8 } },
+        y: { grid: { color: 'rgba(148, 163, 184, 0.1)' }, ticks: { color: '#8b9bb4', font: { family: 'JetBrains Mono, monospace', size: 10.5 }, callback: (v) => '$' + v } },
+      },
+    },
+  });
 </script>
 {% endblock %}
