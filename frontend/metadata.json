@@ -1,0 +1,6 @@
+{
+  "name": "SignalLens",
+  "description": "An educational 5-Factor Trading Decision System that evaluates 10 large US stocks and explains every buy, wait, or sell signal in plain English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
