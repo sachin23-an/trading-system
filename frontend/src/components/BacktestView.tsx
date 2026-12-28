@@ -74,7 +74,7 @@ export function BacktestView({ onOpenApiModal }: BacktestViewProps) {
   if (loading) {
     return (
       <div className="surface-card rounded-lg p-12 text-center space-y-2">
-        <div className="text-sm font-medium text-[#F8FAFC]">Loading unseen backtest analytics...</div>
+        <div className="text-sm font-medium text-[#F8FAFC]">Loading backtest analytics...</div>
         <p className="text-xs text-[#64748B]">Fetching real equity curve, monthly returns, and trade ledger from /api/backtest.</p>
       </div>
     );
@@ -126,7 +126,8 @@ export function BacktestView({ onOpenApiModal }: BacktestViewProps) {
             2023–2026 Backtest
           </h1>
           <p className="mt-1.5 text-sm text-[#94A3B8] max-w-2xl">
-            Exact out-of-sample results from <span className="font-mono text-[#CBD5E1]">main.py</span> compared with equal-weight hold and S&amp;P 500 (SPY), including 0.10% trading costs per side.
+            Exact test results from <span className="font-mono text-[#CBD5E1]">main.py</span> compared with equal-weight hold and S&amp;P 500 (SPY), including 0.10% trading costs per side.
+            <span className="block mt-1 text-xs text-[#64748B]">This test was run twice. See the one-pager.</span>
           </p>
         </div>
         <button
@@ -420,7 +421,7 @@ export function BacktestView({ onOpenApiModal }: BacktestViewProps) {
       <section className="surface-card rounded-lg overflow-hidden">
         <div className="p-4 sm:px-6 border-b border-[#222832] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-[#F8FAFC]">Unseen test trade ledger ({data.trades.length} trades)</h3>
+            <h3 className="text-base font-semibold text-[#F8FAFC]">Test trade ledger ({data.trades.length} trades)</h3>
             <p className="text-xs text-[#64748B]">Every trade from <span className="font-mono">results/trades_test.csv</span>, sorted newest exit first.</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">

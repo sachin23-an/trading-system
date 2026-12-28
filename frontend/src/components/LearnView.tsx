@@ -39,12 +39,59 @@ interface LearnViewProps {
 
 const DEFAULT_TICKERS = ['AAPL', 'XOM', 'BRK-B', 'JNJ', 'WMT', 'GE', 'DIS', 'VZ', 'DUK', 'ECL'];
 
+const FACTOR_DISPLAY_LABELS: Record<FactorKey, string> = {
+  trend: 'Trend',
+  momentum: 'Momentum',
+  rsi: 'RSI',
+  vix: 'VIX',
+  volatility: 'Volatility',
+};
+
+const FACTOR_ORDER: FactorKey[] = ['trend', 'momentum', 'rsi', 'vix', 'volatility'];
+
+interface LessonPreset {
+  id: string;
+  label: string;
+  summary: string;
+  changes: Partial<FactorInputs>;
+}
+
+const LESSONS: LessonPreset[] = [
+  {
+    id: 'scared-market',
+    label: 'What if the market gets scared?',
+    summary: 'Sets VIX to 35 on AAPL (2026-12-24)',
+    changes: { vixValue: 35 },
+  },
+  {
+    id: 'gains-strength',
+    label: 'What if the price gains strength?',
+    summary: 'Sets Momentum to +5% on AAPL (2026-12-24)',
+    changes: { momentum3mPct: 5 },
+  },
+  {
+    id: 'turns-weak',
+    label: 'What if the stock turns weak?',
+    summary: 'Sets Trend to -5% and Momentum to -5% on AAPL (2026-12-24)',
+    changes: { trendPctVs200d: -5, momentum3mPct: -5 },
+  },
+];
+
+const LESSON_LEARNING_NOTES: Record<FactorKey, string> = {
+  trend: 'When a stock drops below its 200-day average, the Trend vote switches to a bad sign (-1) and pulls the score down.',
+  momentum: 'Strong 3-month gains push Momentum to +1, while 3-month losses pull it to -1 and can flip the final decision.',
+  rsi: 'RSI flags fast moves: a sharp drop can add a +1 bounce vote, while a very fast jump warns the price may cool off (-1).',
+  vix: 'High market fear (VIX above 30) removes the calm +1 bonus and adds a -1 warning, even when the stock itself looks steady.',
+  volatility: 'Calmer-than-usual stock swings help the score (+1), while unusually wild swings warn of extra risk (-1).',
+};
+
 export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetToken }: LearnViewProps) {
   const [selectedTicker, setSelectedTicker] = useState(initialTicker);
   const [selectedDate, setSelectedDate] = useState(initialDate ?? '');
   const [scenario, setScenario] = useState<LearnScenarioApiResponse | null>(null);
   const [loadingScenario, setLoadingScenario] = useState(true);
   const [scenarioError, setScenarioError] = useState<string | null>(null);
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
 
   const [inputs, setInputs] = useState<FactorInputs>({
     trendPctVs200d: 0,
@@ -59,18 +106,19 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
   const [simError, setSimError] = useState<string | null>(null);
   const [show3mWindow, setShow3mWindow] = useState(true);
 
-  const loadScenario = (stock: string, date?: string) => {
+  const loadScenario = (stock: string, date?: string, overrides?: Partial<FactorInputs>, lessonId?: string | null) => {
     setLoadingScenario(true);
     setScenarioError(null);
     setUserGuess(null);
     setSimResult(null);
     setSimError(null);
+    setActiveLessonId(lessonId ?? null);
     fetchLearnScenario(stock, date)
       .then((res) => {
         setScenario(res);
         setSelectedTicker(res.ticker);
         setSelectedDate(res.date);
-        setInputs({ ...res.inputs });
+        setInputs({ ...res.inputs, ...(overrides ?? {}) });
         setLoadingScenario(false);
       })
       .catch((err: unknown) => {
@@ -86,10 +134,23 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
   useEffect(() => {
     if (resetToken > 0 && scenario) {
       setInputs({ ...scenario.inputs });
+      setActiveLessonId(null);
       setUserGuess(null);
       setSimResult(null);
     }
   }, [resetToken]);
+
+  const handleLessonClick = (lesson: LessonPreset) => {
+    if (scenario && scenario.ticker === 'AAPL' && scenario.date === '2026-12-24') {
+      setActiveLessonId(lesson.id);
+      setInputs({ ...scenario.inputs, ...lesson.changes });
+      setUserGuess(null);
+      setSimResult(null);
+      setSimError(null);
+    } else {
+      loadScenario('AAPL', '2026-12-24', lesson.changes, lesson.id);
+    }
+  };
 
   const runSimulation = (choice: Decision, customInputs?: FactorInputs) => {
     const target = customInputs ?? inputs;
@@ -123,22 +184,44 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
     const base = scenario.inputs;
     const list: { key: FactorKey; label: string; beforeVal: string; afterVal: string; beforeVote: number; afterVote: number }[] = [];
     if (Math.abs(inputs.trendPctVs200d - base.trendPctVs200d) >= 0.05) {
-      list.push({ key: 'trend', label: 'Trend', beforeVal: `${formatSignedPct(base.trendPctVs200d)}`, afterVal: `${formatSignedPct(inputs.trendPctVs200d)}`, beforeVote: scenario.votes.trend, afterVote: simResult.votes.trend });
+      list.push({ key: 'trend', label: 'Trend', beforeVal: formatSignedPct(base.trendPctVs200d), afterVal: formatSignedPct(inputs.trendPctVs200d), beforeVote: scenario.votes.trend, afterVote: simResult.votes.trend });
     }
     if (Math.abs(inputs.momentum3mPct - base.momentum3mPct) >= 0.05) {
-      list.push({ key: 'momentum', label: 'Momentum', beforeVal: `${formatSignedPct(base.momentum3mPct)}`, afterVal: `${formatSignedPct(inputs.momentum3mPct)}`, beforeVote: scenario.votes.momentum, afterVote: simResult.votes.momentum });
+      list.push({ key: 'momentum', label: 'Momentum', beforeVal: formatSignedPct(base.momentum3mPct), afterVal: formatSignedPct(inputs.momentum3mPct), beforeVote: scenario.votes.momentum, afterVote: simResult.votes.momentum });
     }
     if (Math.abs(inputs.rsiValue - base.rsiValue) >= 0.5) {
       list.push({ key: 'rsi', label: 'RSI', beforeVal: `${Math.round(base.rsiValue)}`, afterVal: `${Math.round(inputs.rsiValue)}`, beforeVote: scenario.votes.rsi, afterVote: simResult.votes.rsi });
     }
     if (Math.abs(inputs.vixValue - base.vixValue) >= 0.1) {
-      list.push({ key: 'vix', label: 'VIX', beforeVal: `${base.vixValue.toFixed(1)}`, afterVal: `${inputs.vixValue.toFixed(1)}`, beforeVote: scenario.votes.vix, afterVote: simResult.votes.vix });
+      list.push({ key: 'vix', label: 'VIX', beforeVal: base.vixValue.toFixed(1), afterVal: inputs.vixValue.toFixed(1), beforeVote: scenario.votes.vix, afterVote: simResult.votes.vix });
     }
     if (Math.abs(inputs.volatilityRatio - base.volatilityRatio) >= 0.02) {
       list.push({ key: 'volatility', label: 'Volatility Ratio', beforeVal: `${base.volatilityRatio.toFixed(2)}×`, afterVal: `${inputs.volatilityRatio.toFixed(2)}×`, beforeVote: scenario.votes.volatility, afterVote: simResult.votes.volatility });
     }
     return list;
   }, [scenario, simResult, inputs]);
+
+  const sumLine = useMemo(() => {
+    if (!simResult) return '';
+    const parts = FACTOR_ORDER.map(
+      (key) => `${FACTOR_DISPLAY_LABELS[key]} ${formatVote(simResult.votes[key])}`
+    );
+    return `${parts.join(', ')} = ${formatVote(simResult.total)}, so ${simResult.decision}`;
+  }, [simResult]);
+
+  const learningTakeaway = useMemo(() => {
+    if (!scenario || !simResult) return '';
+    const voteChanged = FACTOR_ORDER.filter((k) => simResult.votes[k] !== scenario.votes[k]);
+    if (voteChanged.length === 0) {
+      return 'These votes match the real day, so the final decision stays the same.';
+    }
+    const primary = voteChanged[0];
+    if (voteChanged.length === 1) {
+      return LESSON_LEARNING_NOTES[primary];
+    }
+    const names = voteChanged.map((k) => FACTOR_DISPLAY_LABELS[k]).join(' and ');
+    return `${names} moved together and shifted the score from ${formatVote(scenario.total)} (${scenario.decision}) to ${formatVote(simResult.total)} (${simResult.decision}).`;
+  }, [scenario, simResult]);
 
   const tickerList = tickers.length > 0 ? tickers.map((t) => t.ticker) : DEFAULT_TICKERS;
   const selectedPoint = scenario?.priceSeries[scenario.priceSeries.length - 1];
@@ -154,19 +237,27 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
             Interactive Learn Lab
           </h1>
           <p className="mt-1.5 text-sm text-[#94A3B8] max-w-2xl">
-            Pick any stock and historical date, adjust the five factors, guess first, then run the real Python decision engine (<span className="font-mono text-[#CBD5E1]">POST /api/learn/simulate</span>).
+            Pick a stock and date, change the sliders, guess first, and see how the five votes add up.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-[#64748B] whitespace-nowrap">
-          <span className="font-medium text-[#F1F5F9]">1. Load &amp; adjust</span>
+          <span className="font-medium text-[#F1F5F9]">1. Change a factor</span>
           <span>→</span>
           <span className={!isRevealed ? 'font-medium text-[#60A5FA]' : ''}>2. Guess first</span>
           <span>→</span>
-          <span className={isRevealed ? 'font-medium text-[#34D399]' : ''}>3. Real verdict</span>
+          <span className={isRevealed ? 'font-medium text-[#34D399]' : ''}>3. See why</span>
         </div>
       </div>
 
-      {/* Real Stock & Date Selector */}
+      {/* Plain-English Intro Box */}
+      <section className="surface-card rounded-lg p-5 border-l-4 border-l-[#3B82F6]">
+        <h2 className="text-sm font-semibold text-[#F8FAFC]">What is this?</h2>
+        <p className="mt-1.5 text-sm text-[#CBD5E1] leading-relaxed">
+          Our system decides by voting. Five factors each vote +1 (good sign), 0 (no clear sign) or -1 (bad sign). A total of +3 or more means BUY. -1 or less means SELL. Anything else means WAIT. Change a factor, guess the decision, then see if you were right.
+        </p>
+      </section>
+
+      {/* Stock & Date Selector */}
       <section className="surface-card rounded-lg p-4 sm:p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <form
           className="flex flex-wrap items-end gap-3"
@@ -215,7 +306,7 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
               type="button"
               onClick={() => loadScenario(selectedTicker, p.date)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md border cursor-pointer transition-colors ${
-                scenario.date === p.date
+                scenario.date === p.date && !activeLessonId
                   ? 'bg-[#1A2029] border-[#3B82F6] text-[#F8FAFC]'
                   : 'bg-[#0F1216] border-[#262C36] text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
@@ -228,6 +319,7 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
             onClick={() => {
               if (!scenario) return;
               setInputs({ ...scenario.inputs });
+              setActiveLessonId(null);
               setUserGuess(null);
               setSimResult(null);
             }}
@@ -240,7 +332,7 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
 
       {loadingScenario ? (
         <div className="surface-card rounded-lg p-12 text-center text-sm text-[#94A3B8]">
-          Loading real price history for {selectedTicker}...
+          Loading price history for {selectedTicker}...
         </div>
       ) : scenarioError || !scenario ? (
         <div className="surface-card rounded-lg p-10 text-center text-sm text-[#F87171]">
@@ -249,15 +341,15 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-6">
-            {/* Real Price Chart */}
+            {/* Price Chart */}
             <section className="surface-card rounded-lg p-5 sm:p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
                   <div className="text-xs text-[#64748B]">
-                    {scenario.ticker} · {scenario.company} · {scenario.sector} · {scenario.dateLabel}
+                    {scenario.ticker} · {scenario.company} · {scenario.sector} · {scenario.date}
                   </div>
                   <h2 className="mt-1 font-display text-lg font-bold text-[#F8FAFC]">
-                    Price vs 200-day moving average (adjusted)
+                    Price vs 200-day moving average
                   </h2>
                 </div>
                 <button
@@ -302,8 +394,8 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                 </ResponsiveContainer>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#222832] text-[11px] text-[#64748B]">
-                <span>Blue line: {scenario.ticker} adjusted close · Dashed amber: 200-day average</span>
-                <span className="text-[#34D399]">Real historical CSV data</span>
+                <span>Blue line: {scenario.ticker} price · Dashed amber: 200-day average</span>
+                <span>Past prices are adjusted for splits and dividends</span>
               </div>
             </section>
 
@@ -314,17 +406,17 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                   <div>
                     <div className="flex items-center gap-2 text-sm font-semibold text-[#F8FAFC]">
                       <EyeOff size={16} className="text-[#64748B]" />
-                      <span>System decision hidden until you guess</span>
+                      <span>Decision hidden until you guess</span>
                     </div>
                     <p className="mt-1 text-xs text-[#94A3B8] max-w-lg">
-                      Inspect the real chart and factor controls on the right, make your call (BUY, WAIT, or SELL), and we'll query the Python engine for the verdict and 10-day historical outcomes.
+                      Look at the chart and the five sliders, pick your guess (BUY, WAIT, or SELL), then see the vote breakdown and what happened after similar days.
                     </p>
                   </div>
                 </div>
                 <ScoreRuler total={0} masked />
                 <div className="pt-3 border-t border-[#222832] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <span className="text-xs font-medium text-[#CBD5E1]">What will the Python engine decide?</span>
-                  <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-[#CBD5E1]">What do you think the decision is?</span>
+                  <div className="flex items-center gap-2 flex-wrap">
                     {(['BUY', 'WAIT', 'SELL'] as Decision[]).map((choice) => (
                       <button
                         key={choice}
@@ -348,7 +440,7 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
               <section className="surface-card rounded-lg p-5 sm:p-6 space-y-6">
                 {simulating && !simResult ? (
                   <div className="py-8 flex items-center justify-center gap-2 text-sm text-[#94A3B8]">
-                    <Loader2 size={16} className="animate-spin" /> Running Python simulator...
+                    <Loader2 size={16} className="animate-spin" /> Checking the five votes...
                   </div>
                 ) : simError ? (
                   <div className="text-sm text-[#F87171]">{simError}</div>
@@ -358,18 +450,17 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-2 text-xs font-semibold">
                           {userGuess === simResult.decision ? (
-                            <><CheckCircle2 size={16} className="text-[#34D399]" /><span className="text-[#34D399]">Nice call — your guess matched the engine.</span></>
+                            <><CheckCircle2 size={16} className="text-[#34D399]" /><span className="text-[#34D399]">Nice call — your guess matched the system.</span></>
                           ) : (
-                            <><HelpCircle size={16} className="text-[#FBBF24]" /><span className="text-[#FBBF24]">Different from your guess — here's the exact vote breakdown.</span></>
+                            <><HelpCircle size={16} className="text-[#FBBF24]" /><span className="text-[#FBBF24]">Different from your guess — here is how the votes added up.</span></>
                           )}
                         </div>
                         <div className="flex flex-wrap items-center gap-3 pt-1">
                           <span className="text-xs text-[#64748B]">Your guess:</span>
                           <DecisionLabel decision={userGuess} size="sm" />
                           <ArrowRight size={14} className="text-[#475569]" />
-                          <span className="text-xs text-[#64748B]">Engine verdict:</span>
+                          <span className="text-xs text-[#64748B]">System decision:</span>
                           <DecisionLabel decision={simResult.decision} size="md" />
-                          <span className="font-mono tabular-nums text-sm font-semibold text-[#F8FAFC]">Total {formatVote(simResult.total)}</span>
                         </div>
                       </div>
                       <button type="button" onClick={() => { setUserGuess(null); setSimResult(null); }} className="text-xs font-medium text-[#60A5FA] hover:text-[#93C5FD] cursor-pointer">
@@ -377,16 +468,27 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                       </button>
                     </div>
 
+                    {/* Simple Sum Line */}
+                    <div className="bg-[#0F1216] border border-[#222832] rounded-md px-4 py-3 text-sm font-mono text-[#F8FAFC] break-words">
+                      {sumLine}
+                    </div>
+
                     <div className="space-y-2">
                       <ScoreRuler total={simResult.total} previousTotal={diffs.length > 0 ? scenario.total : undefined} />
                       <p className="text-xs text-[#94A3B8] pt-1">{simResult.why}</p>
+                    </div>
+
+                    {/* What to learn from this */}
+                    <div className="bg-[#131B26] border border-[#1E3A5F] rounded-md p-4">
+                      <h3 className="text-sm font-semibold text-[#60A5FA]">What to learn from this</h3>
+                      <p className="mt-1 text-xs sm:text-sm text-[#E2E8F0] leading-relaxed">{learningTakeaway}</p>
                     </div>
 
                     {diffs.length > 0 && (
                       <div className="pt-4 border-t border-[#222832] space-y-2">
                         <h3 className="text-sm font-semibold text-[#F8FAFC]">What you changed vs {scenario.date}</h3>
                         {diffs.map((d) => (
-                          <div key={d.key} className="flex items-center justify-between text-xs py-1.5 border-b border-[#1D232C] last:border-b-0">
+                          <div key={d.key} className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 border-b border-[#1D232C] last:border-b-0">
                             <span><strong className="text-[#F8FAFC]">{d.label}:</strong> <span className="font-mono text-[#64748B]">{d.beforeVal}</span> → <span className="font-mono text-[#E2E8F0]">{d.afterVal}</span></span>
                             <span className="inline-flex items-center gap-1"><VoteCell vote={d.beforeVote as -1 | 0 | 1} compact /> → <VoteCell vote={d.afterVote as -1 | 0 | 1} compact /></span>
                           </div>
@@ -396,12 +498,12 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                     )}
 
                     <div className="pt-4 border-t border-[#222832] space-y-3">
-                      <h3 className="text-sm font-semibold text-[#F8FAFC]">Reason for each vote (from Python engine)</h3>
+                      <h3 className="text-sm font-semibold text-[#F8FAFC]">Reason for each vote</h3>
                       <ul className="divide-y divide-[#1D232C]">
-                        {(['trend', 'momentum', 'rsi', 'vix', 'volatility'] as FactorKey[]).map((key) => (
+                        {FACTOR_ORDER.map((key) => (
                           <li key={key} className="py-2.5 first:pt-0 last:pb-0">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs sm:text-sm font-medium text-[#F8FAFC] capitalize">{key === 'volatility' ? 'Volatility Ratio' : key}</span>
+                              <span className="text-xs sm:text-sm font-medium text-[#F8FAFC]">{FACTOR_DISPLAY_LABELS[key]}</span>
                               <VoteCell vote={simResult.votes[key]} compact />
                             </div>
                             <p className="mt-1 text-xs text-[#94A3B8] leading-relaxed">{simResult.explanations[key]}</p>
@@ -416,7 +518,7 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                           After similar days ({simResult.similar_days.horizon_days} trading days later)
                         </h3>
                         <span className="text-[11px] text-[#64748B]">
-                          Real 2017–2022 design years · {simResult.similar_days.count} matching cases
+                          2017–2022 design years · {simResult.similar_days.count} matching cases
                         </span>
                       </div>
 
@@ -449,7 +551,7 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                           </div>
                         </div>
                       )}
-                      <p className="text-[11px] text-[#64748B]">Historical frequency, not a prediction. For education only — not financial advice.</p>
+                      <p className="text-[11px] text-[#64748B]">This is history, not a prediction, and not financial advice.</p>
                     </div>
                   </>
                 ) : null}
@@ -457,12 +559,37 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
             )}
           </div>
 
-          {/* Right Sliders Panel (Aligned to real config.py thresholds!) */}
+          {/* Right Sliders Panel */}
           <aside aria-label="Factor controls" className="lg:col-span-5 surface-card rounded-lg p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
-            <div className="pb-4 border-b border-[#222832]">
+            {/* Try a lesson buttons */}
+            <div className="pb-4 border-b border-[#222832] space-y-2.5">
+              <div className="text-sm font-semibold text-[#F8FAFC]">Try a lesson</div>
+              <div className="grid gap-2">
+                {LESSONS.map((lesson) => {
+                  const active = activeLessonId === lesson.id;
+                  return (
+                    <button
+                      key={lesson.id}
+                      type="button"
+                      onClick={() => handleLessonClick(lesson)}
+                      className={`w-full text-left px-3 py-2.5 rounded-md border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#1A2029] border-[#3B82F6] text-[#F8FAFC]'
+                          : 'bg-[#0F1216] border-[#262C36] text-[#E2E8F0] hover:bg-[#161B23]'
+                      }`}
+                    >
+                      <div className="text-xs font-semibold">{lesson.label}</div>
+                      <div className="text-[11px] text-[#64748B] mt-0.5">{lesson.summary}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pb-3 border-b border-[#222832]">
               <h2 className="font-display text-lg font-bold text-[#F8FAFC]">Adjust the 5 factors</h2>
               <p className="mt-1 text-xs text-[#64748B]">
-                Initialized from real values on {scenario.date}. Exact rules from <span className="font-mono">config.py</span>.
+                Starting from {scenario.ticker} on {scenario.date}.
               </p>
             </div>
 
@@ -474,56 +601,56 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                   {isRevealed && simResult && <VoteCell vote={simResult.votes.trend} compact />}
                 </div>
               </div>
-              <p className="text-xs text-[#64748B]">&gt; 0% votes +1 · &lt; 0% votes -1</p>
-              <input id="slider-trend" type="range" min={-50} max={50} step={0.1} value={inputs.trendPctVs200d} onChange={(e) => setInputs((p) => ({ ...p, trendPctVs200d: Number(e.target.value) }))} className="factor-slider" />
+              <p className="text-xs text-[#94A3B8]">Is the price above its average of the last 200 days? Above means it has been rising for a long time.</p>
+              <input id="slider-trend" type="range" min={-50} max={50} step={0.1} value={inputs.trendPctVs200d} onChange={(e) => { setActiveLessonId(null); setInputs((p) => ({ ...p, trendPctVs200d: Number(e.target.value) })); }} className="factor-slider" />
             </div>
 
             <div className="space-y-2 pb-4 border-b border-[#1D232C]">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="slider-momentum" className="text-sm font-medium text-[#F8FAFC]">Momentum (3M)</label>
+                <label htmlFor="slider-momentum" className="text-sm font-medium text-[#F8FAFC]">Momentum</label>
                 <div className="flex items-center gap-2">
                   <span className="font-mono tabular-nums text-xs text-[#CBD5E1]">{formatSignedPct(inputs.momentum3mPct)}</span>
                   {isRevealed && simResult && <VoteCell vote={simResult.votes.momentum} compact />}
                 </div>
               </div>
-              <p className="text-xs text-[#64748B]">&gt; +3% votes +1 · &lt; -3% votes -1</p>
-              <input id="slider-momentum" type="range" min={-50} max={50} step={0.1} value={inputs.momentum3mPct} onChange={(e) => setInputs((p) => ({ ...p, momentum3mPct: Number(e.target.value) }))} className="factor-slider" />
+              <p className="text-xs text-[#94A3B8]">How much has the price changed in the last 3 months?</p>
+              <input id="slider-momentum" type="range" min={-50} max={50} step={0.1} value={inputs.momentum3mPct} onChange={(e) => { setActiveLessonId(null); setInputs((p) => ({ ...p, momentum3mPct: Number(e.target.value) })); }} className="factor-slider" />
             </div>
 
             <div className="space-y-2 pb-4 border-b border-[#1D232C]">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="slider-rsi" className="text-sm font-medium text-[#F8FAFC]">RSI (14-day)</label>
+                <label htmlFor="slider-rsi" className="text-sm font-medium text-[#F8FAFC]">RSI</label>
                 <div className="flex items-center gap-2">
                   <span className="font-mono tabular-nums text-xs text-[#CBD5E1]">{inputs.rsiValue.toFixed(1)}</span>
                   {isRevealed && simResult && <VoteCell vote={simResult.votes.rsi} compact />}
                 </div>
               </div>
-              <p className="text-xs text-[#64748B]">&lt; 35 cheap (+1) · &gt; 70 overheated (-1)</p>
-              <input id="slider-rsi" type="range" min={0} max={100} step={0.5} value={inputs.rsiValue} onChange={(e) => setInputs((p) => ({ ...p, rsiValue: Number(e.target.value) }))} className="factor-slider" />
+              <p className="text-xs text-[#94A3B8]">Did the price move too fast? Low means it fell fast. High means it rose fast.</p>
+              <input id="slider-rsi" type="range" min={0} max={100} step={0.5} value={inputs.rsiValue} onChange={(e) => { setActiveLessonId(null); setInputs((p) => ({ ...p, rsiValue: Number(e.target.value) })); }} className="factor-slider" />
             </div>
 
             <div className="space-y-2 pb-4 border-b border-[#1D232C]">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="slider-vix" className="text-sm font-medium text-[#F8FAFC]">VIX (Fear Gauge)</label>
+                <label htmlFor="slider-vix" className="text-sm font-medium text-[#F8FAFC]">VIX</label>
                 <div className="flex items-center gap-2">
                   <span className="font-mono tabular-nums text-xs text-[#CBD5E1]">{inputs.vixValue.toFixed(1)}</span>
                   {isRevealed && simResult && <VoteCell vote={simResult.votes.vix} compact />}
                 </div>
               </div>
-              <p className="text-xs text-[#64748B]">&lt; 20 calm (+1) · &gt; 30 fear (-1)</p>
-              <input id="slider-vix" type="range" min={9} max={85} step={0.2} value={inputs.vixValue} onChange={(e) => setInputs((p) => ({ ...p, vixValue: Number(e.target.value) }))} className="factor-slider" />
+              <p className="text-xs text-[#94A3B8]">How scared is the whole market? Below 20 is calm. Above 30 is scared.</p>
+              <input id="slider-vix" type="range" min={9} max={85} step={0.2} value={inputs.vixValue} onChange={(e) => { setActiveLessonId(null); setInputs((p) => ({ ...p, vixValue: Number(e.target.value) })); }} className="factor-slider" />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="slider-volatility" className="text-sm font-medium text-[#F8FAFC]">Volatility Ratio (20d / 60d)</label>
+                <label htmlFor="slider-volatility" className="text-sm font-medium text-[#F8FAFC]">Volatility Ratio</label>
                 <div className="flex items-center gap-2">
                   <span className="font-mono tabular-nums text-xs text-[#CBD5E1]">{inputs.volatilityRatio.toFixed(2)}×</span>
                   {isRevealed && simResult && <VoteCell vote={simResult.votes.volatility} compact />}
                 </div>
               </div>
-              <p className="text-xs text-[#64748B]">&lt; 0.85× calmer (+1) · &gt; 1.25× wilder (-1)</p>
-              <input id="slider-volatility" type="range" min={0.4} max={2.0} step={0.01} value={inputs.volatilityRatio} onChange={(e) => setInputs((p) => ({ ...p, volatilityRatio: Number(e.target.value) }))} className="factor-slider" />
+              <p className="text-xs text-[#94A3B8]">Is this stock moving more wildly than usual? 1.0 is normal. Lower is calmer.</p>
+              <input id="slider-volatility" type="range" min={0.4} max={2.0} step={0.01} value={inputs.volatilityRatio} onChange={(e) => { setActiveLessonId(null); setInputs((p) => ({ ...p, volatilityRatio: Number(e.target.value) })); }} className="factor-slider" />
             </div>
           </aside>
         </div>

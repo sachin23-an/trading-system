@@ -3,6 +3,10 @@
 Decides whether to buy, sell or stay out of 10 US stocks, using five simple votes.
 It uses daily data from January 2015 to 24 December 2026. Historical data only, no real money.
 
+Live site: https://web-production-328025e9.up.railway.app/
+
+The `frontend/` folder is a React app served by Flask (`app.py` serves `frontend/dist/`).
+
 ## Run it
 
 Needs Python 3.10 or newer.
@@ -27,6 +31,7 @@ New data will change the results slightly.
 | Sharpe | 0.95 | 1.77 | 1.24 |
 
 The system made money with smaller falls, but it earned less than simply holding.
+The 2023-2026 test was run twice; see [ONE_PAGER.md](ONE_PAGER.md) for details.
 
 ![Account value](results/account_test.png)
 

@@ -81,7 +81,7 @@ export function DecisionsView({ data, loading, error, onRetry, onOpenInLearn }: 
   if (loading) {
     return (
       <div className="surface-card rounded-lg p-12 text-center space-y-2">
-        <div className="text-sm font-medium text-[#F8FAFC]">Loading live market signals...</div>
+        <div className="text-sm font-medium text-[#F8FAFC]">Loading the latest signals...</div>
         <p className="text-xs text-[#64748B]">Fetching 5-factor votes from the Flask API (/api/decisions).</p>
       </div>
     );
@@ -111,7 +111,7 @@ export function DecisionsView({ data, loading, error, onRetry, onOpenInLearn }: 
             5-Factor Decisions
           </h1>
           <p className="mt-1.5 text-sm text-[#94A3B8] max-w-2xl">
-            Live buy, wait, or sell signals across 10 large US stocks after the close on{' '}
+            Latest buy, wait, or sell signals across 10 large US stocks after the close on{' '}
             <span className="font-mono text-[#E2E8F0]">{data.as_of}</span>. Trades execute at the next open.
           </p>
         </div>

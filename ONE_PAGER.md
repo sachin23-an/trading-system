@@ -21,7 +21,7 @@ The Volatility Ratio (`< 0.85x` = `+1`, `> 1.25x` = `-1`) replaced our earlier P
 
 ## Test
 
-Settings were chosen on 2017-2022. We compared the rules with logistic regression there, and the rules won (Sharpe 0.67 against 0.10, beating SPY's 0.63). Only then did we run 2023-2026.
+Settings were chosen on 2017-2022. We compared the rules with logistic regression there, and the rules won (Sharpe 0.67 against 0.10, beating SPY's 0.63). We ran the 2023-2026 test twice. The first version used a Payday factor and returned 12.3% per year. We then replaced it with the Volatility Ratio, which did better on the design years (Sharpe 0.67 against 0.52), but the second test returned only 9.1%. We report the second result. Because we had already seen these years once, they are no longer fully unseen.
 
 | Unseen test | Result |
 |---|---|
@@ -32,7 +32,7 @@ Settings were chosen on 2017-2022. We compared the rules with logistic regressio
 
 ## Limits
 
-- **It did not beat holding.** It fell less, partly because about 25% of the money stayed in cash.
+- **It did not beat holding.** It fell less, partly because about 27% of the money stayed in cash.
 - **The factor evidence is mixed.** Removing Trend, Momentum, VIX, or Volatility Ratio hurt the design backtest strongly (dropping Sharpe from 0.67 to 0.31–0.41), and Volatility Ratio was strictly monotonic in 10-day forward returns (`+0.56%`, `+0.32%`, `+0.19%`). On their own, Trend, Momentum, RSI, and VIX votes did not predict 10-day returns monotonically.
 - The 1% risk is a plan, not a guarantee, though gaps were modest on unseen data: the worst trade lost 1.08% of the account.
 - 49 trades is a small sample, and single big winners drive a large share of the profit.
@@ -50,4 +50,5 @@ Short selling, options and leverage (more risk to explain), news data (hard to t
 - **Changed:** the stop is now 4 x ATR, after trying six stop and score combinations plus a few RSI settings on design data. Ties now go to the stock with stronger momentum.
 - **Learn page:** the idea came from my friends and me, because trading app charts were hard to understand. AI helped shape it and wrote the code.
 - **Rejected:** AI's first plan used an Indian index fund; I chose US stocks. AI built the website in Streamlit; I had it changed to Flask, which I know. The ML model was tested and rejected because it lost to the rules.
-- **My own changes:** [WRITE HERE what you personally checked, changed or rejected]
+- **My own changes:** [WRITE WHAT YOU REALLY CHECKED, CHANGED OR REJECTED]
+- **Frontend and factor change:** [WHICH AI TOOL] built the React frontend and helped replace Payday with the Volatility Ratio.

@@ -21,12 +21,12 @@ export const FLASK_API_ENDPOINTS = [
   {
     method: 'GET',
     path: '/api/backtest',
-    purpose: 'Returns real headline stats, $100,000 equity curve (Rules vs 10-stock hold vs SPY), 2023–2026 monthly return grids, factor ablation, and all 45 trades.',
+    purpose: 'Returns real headline stats, $100,000 equity curve (Rules vs 10-stock hold vs SPY), 2023–2026 monthly return grids, factor ablation, and all 49 trades.',
     sampleResponse: `{
   "headline": {
     "startCapital": 100000,
-    "systemAnnualReturnPct": 12.3,
-    "systemMaxDrawdownPct": 10.9,
+    "systemAnnualReturnPct": 9.1,
+    "systemMaxDrawdownPct": 11.0,
     "spyAnnualReturnPct": 19.4,
     "spyMaxDrawdownPct": 18.8
   }
@@ -47,7 +47,7 @@ export const FLASK_API_ENDPOINTS = [
     path: '/api/learn/simulate',
     purpose: 'Runs the real Python decision engine and 10-trading-day similar-day lookup (2017–2022 design years) on any modified factor values.',
     sampleResponse: `{
-  "votes": { "trend": 1, "momentum": 0, "rsi": 0, "vix": -1, "volatility": 1 },
+  "votes": { "trend": 1, "momentum": 0, "rsi": 0, "vix": -1, "volatility": 0 },
   "total": 0,
   "decision": "WAIT",
   "similar_days": { "horizon_days": 10, "count": 120, "positive_share_pct": 54 }
