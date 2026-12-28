@@ -61,7 +61,7 @@ for name in config.STOCKS:
     for place in [300, 900, 1500, 2100, 2700, 3000]:
         row = decided[name].iloc[place]
         day = simulator.simulate(row["trend_value"], row["momentum_value"], row["rsi_value"],
-                                 row["vix_value"], row["payday_value"])
+                                 row["vix_value"], row["volatility_value"])
         assert day["decision"] == row["decision"]
         assert day["reason"] == row["reason"]
 print("Test 6 passed: the Learn page follows the same rules as the backtest")

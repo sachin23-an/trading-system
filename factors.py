@@ -31,14 +31,13 @@ def add_rsi(table):
     return table
 
 
-def add_payday(table):
-    """Our own factor: is it a time when US salaries and 401(k) money arrive?"""
-    day = table["date"].dt.day
-    month_end = (day >= 28) | (day <= 3)
-    mid_month = (day >= 13) & (day <= 16)
-
-    table["payday_value"] = 0
-    table.loc[month_end | mid_month, "payday_value"] = 1
+def add_volatility(table):
+    """Volatility Ratio: are this stock's recent 20-day swings calmer or wilder
+    than its normal 60-day swings? Below 0.85 = calmer (+1), above 1.25 = wilder (-1)."""
+    daily_return = table["close"].pct_change()
+    short_vol = daily_return.rolling(config.VOL_SHORT_DAYS).std()
+    long_vol = daily_return.rolling(config.VOL_LONG_DAYS).std()
+    table["volatility_value"] = (short_vol / long_vol).fillna(1.0)
     return table
 
 
@@ -62,7 +61,9 @@ def add_votes(table):
     table.loc[table["vix_value"] < config.VIX_CALM, "vix"] = 1
     table.loc[table["vix_value"] > config.VIX_FEAR, "vix"] = -1
 
-    table["payday"] = table["payday_value"]
+    table["volatility"] = 0
+    table.loc[table["volatility_value"] < config.VOL_CALM, "volatility"] = 1
+    table.loc[table["volatility_value"] > config.VOL_WILD, "volatility"] = -1
     return table
 
 
@@ -81,7 +82,7 @@ def add_all_factors(table):
     table = add_trend(table)
     table = add_momentum(table)
     table = add_rsi(table)
-    table = add_payday(table)
+    table = add_volatility(table)
     table = add_votes(table)
     table = add_atr(table)
     return table

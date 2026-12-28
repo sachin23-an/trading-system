@@ -7,7 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 import config
 
-INPUTS = ["trend_value", "momentum_value", "rsi_value", "vix_value", "payday_value"]
+INPUTS = ["trend_value", "momentum_value", "rsi_value", "vix_value", "volatility_value"]
 
 
 def add_answer(table):

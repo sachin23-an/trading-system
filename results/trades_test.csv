@@ -1,46 +1,50 @@
 stock,buy_date,buy_price,shares,stop,sell_date,sell_price,profit,profit_percent,loss_of_account,buy_reason,sell_reason
-JNJ,2023-01-04,159.91,125,152.15,2023-01-18,152.15,-1008.91,-5.04,-1.01,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3",stop-loss hit
-DUK,2023-01-04,89.48,150,82.84,2023-02-23,84.85,-721.12,-5.37,-0.72,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum 0, rsi 0, vix 0, payday 0, total -1"
-XOM,2023-01-04,92.09,111,83.09,2023-03-20,88.22,-449.5,-4.39,-0.45,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum -1, rsi +1, vix 0, payday 0, total -1"
-BRK-B,2023-01-04,312.0,40,287.14,2023-03-20,295.57,-681.5,-5.46,-0.68,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum -1, rsi 0, vix 0, payday 0, total -2"
-XOM,2023-03-29,95.68,78,82.83,2023-06-06,93.02,-222.35,-2.98,-0.22,"trend +1, momentum 0, rsi 0, vix +1, payday +1, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-ECL,2023-03-01,151.84,61,135.41,2023-10-13,160.92,534.86,5.77,0.53,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-AAPL,2023-03-29,156.7,72,142.76,2023-10-27,164.56,542.96,4.81,0.54,"trend +1, momentum +1, rsi 0, vix +1, payday +1, total 4","trend -1, momentum -1, rsi +1, vix 0, payday 0, total -1"
-XOM,2023-10-16,99.5,94,88.0,2023-10-30,95.22,-421.21,-4.5,-0.39,"trend +1, momentum +1, rsi 0, vix +1, payday +1, total 4","trend -1, momentum 0, rsi 0, vix 0, payday 0, total -1"
-WMT,2023-01-23,44.76,345,41.85,2023-12-08,49.18,1491.31,9.65,1.48,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-AAPL,2023-11-01,168.59,85,156.08,2024-02-22,181.36,1056.01,7.36,0.99,"trend +1, momentum -1, rsi +1, vix +1, payday +1, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-JNJ,2024-02-22,147.54,157,139.82,2024-04-10,139.82,-1256.49,-5.42,-1.03,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",stop-loss hit
-DIS,2023-12-08,88.86,177,82.6,2024-07-08,94.73,1006.36,6.39,0.9,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-AAPL,2024-07-08,224.77,66,204.96,2024-08-05,197.06,-1857.0,-12.51,-1.41,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",stop-loss hit
-GE,2023-01-04,53.54,194,48.4,2024-08-06,157.86,20196.99,194.24,20.2,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend +1, momentum -1, rsi 0, vix -1, payday 0, total -1"
-VZ,2023-11-01,29.12,338,25.96,2024-12-19,35.13,2009.93,20.4,1.88,"trend +1, momentum +1, rsi 0, vix +1, payday +1, total 4","trend -1, momentum -1, rsi +1, vix 0, payday 0, total -1"
-DUK,2024-08-14,103.77,150,95.1,2025-01-13,99.29,-702.16,-4.51,-0.54,"trend +1, momentum +1, rsi 0, vix +1, payday +1, total 4","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-DIS,2024-12-19,108.75,197,101.51,2025-03-07,101.51,-1468.77,-6.85,-1.03,"trend +1, momentum +1, rsi +1, vix 0, payday 0, total 3",stop-loss hit
-AAPL,2024-08-07,204.79,46,176.75,2025-03-12,218.63,617.04,6.54,0.48,"trend +1, momentum +1, rsi +1, vix 0, payday 0, total 3","trend -1, momentum -1, rsi +1, vix 0, payday 0, total -1"
-GE,2025-01-29,193.01,69,171.87,2025-04-04,171.87,-1483.91,-11.13,-1.02,"trend +1, momentum +1, rsi -1, vix +1, payday +1, total 3",stop-loss hit
-JNJ,2025-03-14,155.28,121,143.76,2025-04-07,144.9,-1292.62,-6.87,-0.92,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum +1, rsi 0, vix -1, payday 0, total -1"
-WMT,2024-04-11,59.17,437,56.35,2025-04-07,79.04,8621.61,33.31,6.66,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3","trend -1, momentum -1, rsi 0, vix -1, payday 0, total -3"
-GE,2025-04-15,182.41,32,139.53,2025-04-22,185.01,71.41,1.22,0.05,"trend +1, momentum +1, rsi +1, vix -1, payday +1, total 3","trend -1, momentum 0, rsi 0, vix -1, payday 0, total -2"
-JNJ,2025-04-30,151.52,89,135.98,2025-05-06,148.29,-314.81,-2.33,-0.23,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum 0, rsi 0, vix 0, payday 0, total -1"
-BRK-B,2023-06-06,329.04,64,312.96,2025-07-08,477.35,9440.23,44.78,8.91,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-VZ,2025-04-29,38.38,298,33.76,2025-07-18,37.77,-203.1,-1.77,-0.15,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-DIS,2025-05-15,109.31,113,97.43,2025-10-13,107.98,-175.25,-1.42,-0.13,"trend +1, momentum +1, rsi -1, vix +1, payday +1, total 3","trend -1, momentum -1, rsi +1, vix 0, payday 0, total -1"
-ECL,2025-07-08,266.56,85,250.56,2025-11-03,250.56,-1403.43,-6.19,-1.02,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",stop-loss hit
-DUK,2025-03-14,111.21,173,103.14,2025-12-23,112.44,175.11,0.91,0.12,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-GE,2025-05-14,221.15,76,203.54,2026-03-25,294.29,5518.81,32.8,4.08,"trend +1, momentum +1, rsi -1, vix +1, payday +1, total 3","trend -1, momentum -1, rsi +1, vix 0, payday 0, total -1"
-AAPL,2025-10-13,248.27,79,230.59,2026-03-31,247.28,-117.6,-0.6,-0.08,"trend +1, momentum +1, rsi +1, vix 0, payday 0, total 3","trend -1, momentum -1, rsi +1, vix -1, payday +1, total -1"
-VZ,2026-04-01,47.76,420,43.97,2026-04-13,43.97,-1630.73,-8.12,-1.02,"trend +1, momentum +1, rsi 0, vix 0, payday +1, total 3",stop-loss hit
-DUK,2026-03-25,124.93,180,116.26,2026-06-05,120.41,-858.31,-3.81,-0.55,"trend +1, momentum +1, rsi +1, vix 0, payday 0, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-AAPL,2026-06-05,312.35,66,289.87,2026-06-09,289.87,-1523.85,-7.38,-1.01,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",stop-loss hit
-WMT,2025-12-23,111.06,168,102.43,2026-06-26,116.78,922.2,4.94,0.63,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3","trend -1, momentum -1, rsi 0, vix +1, payday 0, total -1"
-VZ,2026-04-14,43.35,429,39.77,2026-07-02,39.77,-1572.31,-8.45,-1.02,"trend +1, momentum +1, rsi +1, vix +1, payday +1, total 5",stop-loss hit
-GE,2026-07-06,376.6,38,337.56,2026-07-16,337.56,-1510.68,-10.55,-1.0,"trend +1, momentum +1, rsi -1, vix +1, payday +1, total 3",stop-loss hit
-GE,2026-07-17,346.46,40,309.24,2026-09-15,309.24,-1514.97,-10.92,-1.01,"trend +1, momentum +1, rsi +1, vix +1, payday +1, total 5",stop-loss hit
-VZ,2026-09-16,50.47,469,47.14,2026-09-18,46.77,-1777.49,-7.5,-1.14,"trend +1, momentum +1, rsi 0, vix +1, payday +1, total 4",stop-loss hit
-VZ,2026-09-21,47.44,384,43.45,2026-10-09,42.83,-1806.46,-9.91,-1.18,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",stop-loss hit
-XOM,2025-07-18,106.31,189,99.07,2026-12-14,153.0,8774.67,43.63,6.39,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3","trend -1, momentum -1, rsi +1, vix 0, payday 0, total -1"
-JNJ,2025-11-04,181.81,139,171.65,2026-12-24,257.76,10496.53,41.49,7.4,"trend +1, momentum +1, rsi 0, vix +1, payday +1, total 4",end of test
-AAPL,2026-06-10,290.27,52,261.67,2026-12-24,345.67,2847.79,18.85,1.9,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",end of test
-BRK-B,2026-06-29,497.79,52,469.22,2026-12-24,587.84,4626.15,17.85,3.09,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",end of test
-DIS,2026-10-12,107.07,192,99.19,2026-12-24,136.27,5560.02,27.02,3.66,"trend +1, momentum +1, rsi 0, vix +1, payday 0, total 3",end of test
-WMT,2026-12-15,122.7,153,112.56,2026-12-24,124.71,269.68,1.44,0.17,"trend +1, momentum +1, rsi +1, vix 0, payday +1, total 4",end of test
+JNJ,2023-01-04,159.91,125,152.15,2023-01-18,152.15,-1008.91,-5.04,-1.01,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3",stop-loss hit
+DUK,2023-01-04,89.48,150,82.84,2023-02-23,84.85,-721.12,-5.37,-0.72,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3","trend -1, momentum 0, rsi 0, vix 0, volatility 0, total -1"
+DIS,2023-01-24,100.73,93,90.24,2023-03-10,90.24,-993.03,-10.59,-1.01,"trend +1, momentum +1, rsi -1, vix +1, volatility +1, total 3",stop-loss hit
+XOM,2023-01-13,99.39,101,89.56,2023-03-15,89.56,-1012.05,-10.07,-1.01,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3",stop-loss hit
+BRK-B,2023-01-04,312.0,40,287.14,2023-03-20,295.57,-681.5,-5.46,-0.68,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3","trend -1, momentum -1, rsi 0, vix 0, volatility 0, total -2"
+XOM,2023-04-12,102.86,103,93.31,2023-05-11,93.31,-1003.37,-9.46,-1.01,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3",stop-loss hit
+ECL,2023-03-16,151.99,71,138.41,2023-10-13,160.92,611.65,5.66,0.63,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3","trend -1, momentum -1, rsi 0, vix +1, volatility -1, total -2"
+GE,2023-02-23,65.35,173,59.72,2023-10-26,87.69,3838.87,33.92,3.94,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3","trend +1, momentum -1, rsi 0, vix 0, volatility -1, total -1"
+XOM,2023-10-18,100.69,94,89.65,2023-10-30,95.22,-533.05,-5.63,-0.51,"trend +1, momentum +1, rsi +1, vix +1, volatility -1, total 3","trend -1, momentum 0, rsi 0, vix 0, volatility 0, total -1"
+WMT,2023-01-04,45.71,344,42.8,2023-12-07,49.94,1423.45,9.04,1.42,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3","trend -1, momentum -1, rsi +1, vix +1, volatility -1, total -1"
+AAPL,2023-03-13,145.33,74,132.26,2024-03-20,173.69,2075.31,19.28,2.14,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3","trend -1, momentum -1, rsi 0, vix +1, volatility 0, total -1"
+DIS,2023-12-07,88.32,174,82.31,2024-08-05,84.26,-737.25,-4.79,-0.7,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3","trend -1, momentum -1, rsi +1, vix 0, volatility 0, total -1"
+GE,2023-11-28,94.12,201,88.9,2024-08-06,157.86,12761.18,67.39,12.14,"trend +1, momentum +1, rsi -1, vix +1, volatility +1, total 3","trend +1, momentum -1, rsi 0, vix -1, volatility -1, total -2"
+ECL,2024-03-20,222.15,107,210.91,2024-08-06,226.18,383.22,1.61,0.32,"trend +1, momentum +1, rsi 0, vix +1, volatility +1, total 4","trend +1, momentum 0, rsi 0, vix -1, volatility -1, total -1"
+VZ,2023-11-22,30.7,645,29.07,2024-12-19,35.13,2816.02,14.21,2.68,"trend +1, momentum +1, rsi -1, vix +1, volatility +1, total 3","trend -1, momentum -1, rsi +1, vix 0, volatility 0, total -1"
+DUK,2024-08-14,103.77,143,95.1,2025-01-13,99.29,-669.39,-4.51,-0.54,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3","trend -1, momentum -1, rsi 0, vix +1, volatility 0, total -1"
+DIS,2024-12-19,108.75,183,101.51,2025-03-05,106.49,-452.9,-2.27,-0.34,"trend +1, momentum +1, rsi +1, vix 0, volatility +1, total 4","trend +1, momentum -1, rsi 0, vix 0, volatility -1, total -1"
+GE,2025-02-13,209.04,75,191.11,2025-03-07,191.11,-1374.77,-8.76,-1.01,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3",stop-loss hit
+AAPL,2024-08-05,197.06,55,174.87,2025-03-12,218.63,1163.36,10.72,0.94,"trend +1, momentum +1, rsi +1, vix 0, volatility 0, total 3","trend -1, momentum -1, rsi +1, vix 0, volatility 0, total -1"
+WMT,2024-08-06,66.3,290,62.12,2025-04-04,84.35,5191.43,26.97,4.28,"trend +1, momentum +1, rsi +1, vix -1, volatility +1, total 3","trend +1, momentum -1, rsi 0, vix -1, volatility 0, total -1"
+JNJ,2025-03-20,156.12,124,145.5,2025-04-07,144.9,-1429.29,-7.38,-1.08,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3","trend -1, momentum +1, rsi 0, vix -1, volatility -1, total -2"
+GE,2025-03-10,187.68,53,163.15,2025-04-07,161.9,-1384.96,-13.91,-1.05,"trend +1, momentum +1, rsi +1, vix 0, volatility 0, total 3","trend -1, momentum 0, rsi +1, vix -1, volatility -1, total -2"
+ECL,2025-03-13,249.74,71,231.51,2025-04-07,231.41,-1335.62,-7.52,-1.03,"trend +1, momentum 0, rsi +1, vix 0, volatility +1, total 3",stop-loss hit
+DUK,2025-05-06,114.83,162,107.05,2025-05-13,107.05,-1296.65,-6.96,-1.03,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3",stop-loss hit
+VZ,2025-05-06,39.52,335,35.76,2025-07-18,37.77,-611.58,-4.61,-0.48,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3","trend -1, momentum -1, rsi 0, vix +1, volatility 0, total -1"
+BRK-B,2023-05-12,323.82,50,304.0,2025-08-01,473.47,7442.64,45.92,7.38,"trend +1, momentum +1, rsi 0, vix +1, volatility +1, total 4","trend -1, momentum -1, rsi 0, vix +1, volatility 0, total -1"
+DIS,2025-07-18,119.3,193,112.79,2025-08-06,112.79,-1302.06,-5.65,-1.03,"trend +1, momentum +1, rsi 0, vix +1, volatility +1, total 4",stop-loss hit
+ECL,2025-05-21,255.67,74,238.63,2025-10-30,251.89,-317.15,-1.67,-0.25,"trend +1, momentum 0, rsi 0, vix +1, volatility +1, total 3","trend -1, momentum 0, rsi 0, vix +1, volatility -1, total -1"
+DIS,2025-08-07,113.22,150,104.9,2025-11-13,104.9,-1281.09,-7.54,-1.02,"trend +1, momentum +1, rsi +1, vix +1, volatility 0, total 4",stop-loss hit
+DUK,2025-05-19,110.23,139,101.2,2025-12-23,112.44,277.46,1.81,0.22,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3","trend -1, momentum -1, rsi 0, vix +1, volatility 0, total -1"
+AAPL,2025-12-23,269.9,73,251.97,2026-01-20,251.85,-1355.53,-6.87,-1.02,"trend +1, momentum +1, rsi +1, vix +1, volatility +1, total 5",stop-loss hit
+DIS,2026-01-22,111.44,147,102.15,2026-02-03,102.15,-1397.08,-8.52,-1.02,"trend +1, momentum 0, rsi 0, vix +1, volatility +1, total 3",stop-loss hit
+ECL,2026-02-04,280.84,73,261.76,2026-03-18,261.76,-1432.34,-6.98,-1.02,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3",stop-loss hit
+GE,2025-05-13,218.24,67,199.71,2026-03-25,294.29,5060.86,34.58,4.04,"trend +1, momentum +1, rsi -1, vix +1, volatility +1, total 3","trend -1, momentum -1, rsi +1, vix 0, volatility 0, total -1"
+VZ,2026-03-19,47.3,365,43.47,2026-04-14,43.35,-1476.79,-8.54,-1.05,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3",stop-loss hit
+DUK,2026-03-25,124.93,162,116.26,2026-06-02,118.01,-1160.62,-5.73,-0.82,"trend +1, momentum +1, rsi +1, vix 0, volatility 0, total 3","trend -1, momentum -1, rsi 0, vix +1, volatility 0, total -1"
+AAPL,2026-06-02,306.96,64,286.16,2026-06-25,286.16,-1369.01,-6.96,-1.02,"trend +1, momentum +1, rsi -1, vix +1, volatility +1, total 3",stop-loss hit
+WMT,2025-11-14,99.17,210,93.07,2026-06-26,116.78,3653.04,17.52,2.84,"trend +1, momentum 0, rsi +1, vix 0, volatility +1, total 3","trend -1, momentum -1, rsi 0, vix +1, volatility 0, total -1"
+VZ,2026-04-15,43.89,384,40.3,2026-07-01,41.04,-1125.7,-6.67,-0.82,"trend +1, momentum +1, rsi +1, vix +1, volatility +1, total 5","trend -1, momentum -1, rsi 0, vix +1, volatility -1, total -2"
+GE,2026-06-26,367.38,29,322.47,2026-09-09,322.47,-1322.56,-12.4,-1.0,"trend +1, momentum +1, rsi -1, vix +1, volatility +1, total 3",stop-loss hit
+VZ,2026-09-10,49.25,443,46.11,2026-09-22,46.11,-1429.47,-6.55,-1.03,"trend +1, momentum +1, rsi 0, vix +1, volatility +1, total 4",stop-loss hit
+VZ,2026-09-23,45.89,324,41.65,2026-10-09,41.65,-1401.19,-9.41,-1.02,"trend +1, momentum 0, rsi +1, vix +1, volatility +1, total 4",stop-loss hit
+ECL,2026-07-01,276.83,46,248.49,2026-11-23,297.14,907.92,7.12,0.68,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3","trend +1, momentum 0, rsi 0, vix -1, volatility -1, total -1"
+XOM,2025-08-01,107.17,181,100.23,2026-12-14,153.0,8248.97,42.48,6.54,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3","trend -1, momentum -1, rsi +1, vix 0, volatility 0, total -1"
+JNJ,2025-10-30,182.05,114,170.86,2026-12-24,257.76,8580.91,41.31,6.67,"trend +1, momentum +1, rsi +1, vix +1, volatility 0, total 4",end of test
+AAPL,2026-06-26,274.55,37,238.8,2026-12-24,345.67,2608.33,25.65,1.97,"trend +1, momentum +1, rsi +1, vix +1, volatility 0, total 4",end of test
+DIS,2026-10-12,107.07,174,99.19,2026-12-24,136.27,5038.77,27.02,3.67,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3",end of test
+WMT,2026-12-02,126.9,125,115.58,2026-12-24,124.71,-304.82,-1.92,-0.21,"trend +1, momentum +1, rsi 0, vix +1, volatility 0, total 3",end of test
+BRK-B,2026-12-14,563.0,42,530.27,2026-12-24,587.84,994.95,4.2,0.72,"trend +1, momentum +1, rsi 0, vix 0, volatility +1, total 3",end of test

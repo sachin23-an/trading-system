@@ -42,7 +42,7 @@
   <div class="rule-pill"><strong>STOP</strong> {{ summary.stop_atr }}&times; ATR below entry</div>
   <div class="rule-pill"><strong>RISK</strong> {{ summary.risk_pct }}% / trade · Max {{ "%.0f"|format(summary.max_dd_pct) }}% drawdown</div>
   <div class="rule-pill"><strong>COST</strong> {{ summary.cost_pct }}% each side</div>
-  <div class="rule-pill"><strong>PAYDAY</strong> {% if summary.payday %}<span class="pos">Active window</span>{% else %}Off{% endif %}</div>
+  <div class="rule-pill"><strong>VOL RATIO</strong> 20d / 60d (&lt;0.85x +1, &gt;1.25x -1)</div>
 </div>
 
 <section class="card">

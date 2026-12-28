@@ -9,14 +9,14 @@ from engine import add_rule_decisions
 from ml_model import add_answer
 
 
-def simulate(trend, momentum, rsi, vix, payday):
+def simulate(trend, momentum, rsi, vix, volatility):
     """Make a decision for an imaginary day. trend and momentum: 0.05 means 5%."""
     one_day = pd.DataFrame([{
         "trend_value": trend,
         "momentum_value": momentum,
         "rsi_value": rsi,
         "vix_value": vix,
-        "payday_value": payday,
+        "volatility_value": volatility,
     }])
     one_day = add_votes(one_day)
 
@@ -65,10 +65,13 @@ def explain_vote(factor, day):
             return "VIX is " + size + ": the market is scared."
         return "VIX is " + size + ": the market is a little nervous."
 
-    if factor == "payday":
+    if factor == "volatility":
+        ratio = str(round(day["volatility_value"], 2)) + "x"
         if vote == 1:
-            return "It is near mid-month or month end, when salary money often arrives."
-        return "It is not a payday period, so this factor adds nothing."
+            return "Recent swings are " + ratio + " of normal: calmer than usual, which supports steady trends."
+        elif vote == -1:
+            return "Recent swings are " + ratio + " of normal: unusually turbulent, so stock-specific risk is high."
+        return "Recent swings are " + ratio + " of normal: behaving within its usual volatility range."
 
     return ""       # a new factor has no explanation yet
 

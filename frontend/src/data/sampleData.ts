@@ -12,7 +12,7 @@ export const FLASK_API_ENDPOINTS = [
     {
       "ticker": "GE",
       "decision": "BUY",
-      "votes": { "trend": 1, "momentum": 1, "rsi": 0, "vix": 1, "payday": 0 },
+      "votes": { "trend": 1, "momentum": 1, "rsi": 0, "vix": 1, "volatility": 0 },
       "total": 3
     }
   ]
@@ -39,7 +39,7 @@ export const FLASK_API_ENDPOINTS = [
     sampleResponse: `{
   "ticker": "AAPL",
   "date": "2026-12-24",
-  "inputs": { "trendPctVs200d": 10.8, "momentum3mPct": 1.4, "rsiValue": 50.0, "vixValue": 14.8, "paydayWindow": "neutral" }
+  "inputs": { "trendPctVs200d": 10.8, "momentum3mPct": 1.4, "rsiValue": 50.0, "vixValue": 14.8, "volatilityRatio": 0.94 }
 }`,
   },
   {
@@ -47,7 +47,7 @@ export const FLASK_API_ENDPOINTS = [
     path: '/api/learn/simulate',
     purpose: 'Runs the real Python decision engine and 10-trading-day similar-day lookup (2017–2022 design years) on any modified factor values.',
     sampleResponse: `{
-  "votes": { "trend": 1, "momentum": 0, "rsi": 0, "vix": -1, "payday": 0 },
+  "votes": { "trend": 1, "momentum": 0, "rsi": 0, "vix": -1, "volatility": 1 },
   "total": 0,
   "decision": "WAIT",
   "similar_days": { "horizon_days": 10, "count": 120, "positive_share_pct": 54 }

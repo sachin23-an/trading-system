@@ -4,7 +4,6 @@ import type {
   FactorKey,
   FactorVoteDetail,
   FactorVotes,
-  PaydayState,
   Vote,
 } from '../types/trading';
 
@@ -59,14 +58,14 @@ export const FACTOR_META: Record<
     neutralRule: 'Between 20 and 30 — investors are slightly nervous.',
     negativeRule: 'Above 30 — high market fear; system turns cautious.',
   },
-  payday: {
-    label: 'Payday',
-    shortLabel: 'Payday',
-    question: 'Is it near mid-month or month-end when US salaries and 401(k) money arrive?',
-    ruleSummary: 'Days 13–16 or 28–3 vote +1 · All other trading days vote 0',
-    positiveRule: 'Inside the mid-month (13th–16th) or month-end (28th–3rd) inflow window.',
-    neutralRule: 'Regular trading day outside payday windows (adds 0).',
-    negativeRule: 'Never votes -1 in the real Python engine.',
+  volatility: {
+    label: 'Volatility Ratio',
+    shortLabel: 'Vol Ratio',
+    question: 'Are this stock’s recent 20-day swings calmer or wilder than its 60-day normal?',
+    ruleSummary: 'Below 0.85× votes +1 (calmer) · 0.85× to 1.25× votes 0 · Above 1.25× votes -1 (wilder)',
+    positiveRule: '20-day swings are below 0.85× the 60-day average — calm, steady trend.',
+    neutralRule: 'Between 0.85× and 1.25× — normal stock-specific volatility.',
+    negativeRule: 'Above 1.25× — unusually turbulent; rising stock-specific risk.',
   },
 };
 
@@ -94,8 +93,10 @@ export function voteVix(vix: number): Vote {
   return 0;
 }
 
-export function votePayday(window: PaydayState): Vote {
-  return window === 'inflow' ? 1 : 0;
+export function voteVolatility(ratio: number): Vote {
+  if (ratio < 0.85) return 1;
+  if (ratio > 1.25) return -1;
+  return 0;
 }
 
 export function computeVotes(inputs: FactorInputs): FactorVotes {
@@ -104,12 +105,12 @@ export function computeVotes(inputs: FactorInputs): FactorVotes {
     momentum: voteMomentum(inputs.momentum3mPct),
     rsi: voteRsi(inputs.rsiValue),
     vix: voteVix(inputs.vixValue),
-    payday: votePayday(inputs.paydayWindow),
+    volatility: voteVolatility(inputs.volatilityRatio),
   };
 }
 
 export function computeTotal(votes: FactorVotes): number {
-  return votes.trend + votes.momentum + votes.rsi + votes.vix + votes.payday;
+  return votes.trend + votes.momentum + votes.rsi + votes.vix + votes.volatility;
 }
 
 export function computeDecision(total: number): Decision {
@@ -126,10 +127,6 @@ export function formatVote(vote: Vote | number): string {
 export function formatSignedPct(val: number, decimals = 1): string {
   const fixed = val.toFixed(decimals);
   return val > 0 ? `+${fixed}%` : `${fixed}%`;
-}
-
-export function paydayLabel(window: PaydayState): string {
-  return window === 'inflow' ? 'Payday window (+1)' : 'Regular day (0)';
 }
 
 export function buildVoteDetails(inputs: FactorInputs): FactorVoteDetail[] {
@@ -163,10 +160,12 @@ export function buildVoteDetails(inputs: FactorInputs): FactorVoteDetail[] {
         ? `VIX is ${inputs.vixValue.toFixed(1)}: the market is scared.`
         : `VIX is ${inputs.vixValue.toFixed(1)}: the market is a little nervous.`;
 
-  const paydayReason =
-    votes.payday === 1
-      ? 'It is near mid-month (13th–16th) or month end (28th–3rd), when salary money often arrives.'
-      : 'It is not a payday period, so this factor adds nothing.';
+  const volReason =
+    votes.volatility === 1
+      ? `Recent swings are ${inputs.volatilityRatio.toFixed(2)}× of normal: calmer than usual, which supports steady trends.`
+      : votes.volatility === -1
+        ? `Recent swings are ${inputs.volatilityRatio.toFixed(2)}× of normal: unusually turbulent, so stock-specific risk is high.`
+        : `Recent swings are ${inputs.volatilityRatio.toFixed(2)}× of normal: behaving within its usual volatility range.`;
 
   return [
     {
@@ -206,13 +205,13 @@ export function buildVoteDetails(inputs: FactorInputs): FactorVoteDetail[] {
       ruleSummary: FACTOR_META.vix.ruleSummary,
     },
     {
-      key: 'payday',
-      label: FACTOR_META.payday.label,
-      question: FACTOR_META.payday.question,
-      vote: votes.payday,
-      valueLabel: paydayLabel(inputs.paydayWindow),
-      plainReason: paydayReason,
-      ruleSummary: FACTOR_META.payday.ruleSummary,
+      key: 'volatility',
+      label: FACTOR_META.volatility.label,
+      question: FACTOR_META.volatility.question,
+      vote: votes.volatility,
+      valueLabel: `${inputs.volatilityRatio.toFixed(2)}× normal`,
+      plainReason: volReason,
+      ruleSummary: FACTOR_META.volatility.ruleSummary,
     },
   ];
 }

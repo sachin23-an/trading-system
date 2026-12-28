@@ -232,7 +232,7 @@ export function DecisionsView({ data, loading, error, onRetry, onOpenInLearn }: 
                   <th className="py-2.5 px-2 text-center whitespace-nowrap">Mom</th>
                   <th className="py-2.5 px-2 text-center whitespace-nowrap">RSI</th>
                   <th className="py-2.5 px-2 text-center whitespace-nowrap">VIX</th>
-                  <th className="py-2.5 px-2 text-center whitespace-nowrap">Pay</th>
+                  <th className="py-2.5 px-2 text-center whitespace-nowrap">Vol</th>
                   <th className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">Total</th>
                 </tr>
               </thead>
@@ -286,7 +286,7 @@ export function DecisionsView({ data, loading, error, onRetry, onOpenInLearn }: 
                         <td className="py-3 px-2 text-center"><VoteCell vote={stock.votes.momentum} compact /></td>
                         <td className="py-3 px-2 text-center"><VoteCell vote={stock.votes.rsi} compact /></td>
                         <td className="py-3 px-2 text-center"><VoteCell vote={stock.votes.vix} compact /></td>
-                        <td className="py-3 px-2 text-center"><VoteCell vote={stock.votes.payday} compact /></td>
+                        <td className="py-3 px-2 text-center"><VoteCell vote={stock.votes.volatility} compact /></td>
                         <td className="py-3 pl-3 pr-4 text-right font-mono tabular-nums font-semibold text-[#F8FAFC] whitespace-nowrap">
                           {formatVote(stock.total)}
                         </td>

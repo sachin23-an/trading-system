@@ -27,7 +27,7 @@ NAMES = {
     "momentum": "Momentum",
     "rsi": "RSI",
     "vix": "VIX (market fear)",
-    "payday": "Payday",
+    "volatility": "Volatility Ratio",
 }
 
 STOCK_INFO = {
@@ -264,14 +264,14 @@ def api_decisions():
                 "momentum": int(last["momentum"]),
                 "rsi": int(last["rsi"]),
                 "vix": int(last["vix"]),
-                "payday": int(last["payday"]),
+                "volatility": int(last["volatility"]),
             },
             "inputs": {
                 "trendPctVs200d": round(100 * float(last["trend_value"]), 1),
                 "momentum3mPct": round(100 * float(last["momentum_value"]), 1),
                 "rsiValue": round(float(last["rsi_value"]), 1),
                 "vixValue": round(float(last["vix_value"]), 1),
-                "paydayWindow": "inflow" if int(last["payday_value"]) == 1 else "neutral",
+                "volatilityRatio": round(float(last["volatility_value"]), 2),
             },
             "total": int(last["score"]),
             "decision": str(last["decision"]),
@@ -290,7 +290,6 @@ def api_decisions():
         "vix": round(float(sample_last["vix_value"]), 1),
         "spy_close": round(float(spy_last["close"]), 2),
         "spy_change_pct": round(spy_change, 2),
-        "payday_active": int(sample_last["payday_value"]) == 1,
         "rules": {
             "trend_days": config.TREND_DAYS,
             "momentum_days": config.MOMENTUM_DAYS,
@@ -300,6 +299,10 @@ def api_decisions():
             "rsi_high": config.RSI_HIGH,
             "vix_calm": config.VIX_CALM,
             "vix_fear": config.VIX_FEAR,
+            "vol_short_days": config.VOL_SHORT_DAYS,
+            "vol_long_days": config.VOL_LONG_DAYS,
+            "vol_calm": config.VOL_CALM,
+            "vol_wild": config.VOL_WILD,
             "buy_score": config.BUY_SCORE,
             "sell_score": config.SELL_SCORE,
             "stop_atr": config.STOP_ATR,
@@ -370,14 +373,14 @@ def api_learn_scenario():
             "momentum3mPct": round(100 * float(real_day["momentum_value"]), 1),
             "rsiValue": round(float(real_day["rsi_value"]), 1),
             "vixValue": round(float(real_day["vix_value"]), 1),
-            "paydayWindow": "inflow" if int(real_day["payday_value"]) == 1 else "neutral",
+            "volatilityRatio": round(float(real_day["volatility_value"]), 2),
         },
         "votes": {
             "trend": int(real_day["trend"]),
             "momentum": int(real_day["momentum"]),
             "rsi": int(real_day["rsi"]),
             "vix": int(real_day["vix"]),
-            "payday": int(real_day["payday"]),
+            "volatility": int(real_day["volatility"]),
         },
         "total": int(real_day["score"]),
         "decision": str(real_day["decision"]),
@@ -399,10 +402,9 @@ def api_learn_simulate():
     mom_pct = clamp_float(payload.get("momentum3mPct"), 0.0, -50.0, 50.0)
     rsi_val = clamp_float(payload.get("rsiValue"), 50.0, 0.0, 100.0)
     vix_val = clamp_float(payload.get("vixValue"), 18.0, 9.0, 85.0)
-    payday_window = payload.get("paydayWindow", "neutral")
-    payday_int = 1 if payday_window == "inflow" else 0
+    vol_ratio = clamp_float(payload.get("volatilityRatio"), 1.0, 0.2, 3.0)
 
-    day = simulator.simulate(trend_pct / 100.0, mom_pct / 100.0, rsi_val, vix_val, payday_int)
+    day = simulator.simulate(trend_pct / 100.0, mom_pct / 100.0, rsi_val, vix_val, vol_ratio)
     similar = simulator.find_similar_days(tables, day)
 
     explanations = {}
@@ -417,7 +419,7 @@ def api_learn_simulate():
             "momentum3mPct": round(mom_pct, 1),
             "rsiValue": round(rsi_val, 1),
             "vixValue": round(vix_val, 1),
-            "paydayWindow": "inflow" if payday_int == 1 else "neutral",
+            "volatilityRatio": round(vol_ratio, 2),
         },
         "votes": votes,
         "total": int(day["score"]),

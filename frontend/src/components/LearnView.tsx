@@ -24,11 +24,10 @@ import type {
   FactorInputs,
   FactorKey,
   LearnScenarioApiResponse,
-  PaydayState,
   SimulateApiResponse,
 } from '../types/trading';
 import { fetchLearnScenario, simulateFactors } from '../lib/api';
-import { formatSignedPct, formatVote, paydayLabel } from '../lib/scoring';
+import { formatSignedPct, formatVote } from '../lib/scoring';
 import { DecisionLabel, ScoreRuler, VoteCell } from './SignalPrimitives';
 
 interface LearnViewProps {
@@ -52,7 +51,7 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
     momentum3mPct: 0,
     rsiValue: 50,
     vixValue: 18,
-    paydayWindow: 'neutral',
+    volatilityRatio: 1.0,
   });
   const [userGuess, setUserGuess] = useState<Decision | null>(null);
   const [simResult, setSimResult] = useState<SimulateApiResponse | null>(null);
@@ -135,8 +134,8 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
     if (Math.abs(inputs.vixValue - base.vixValue) >= 0.1) {
       list.push({ key: 'vix', label: 'VIX', beforeVal: `${base.vixValue.toFixed(1)}`, afterVal: `${inputs.vixValue.toFixed(1)}`, beforeVote: scenario.votes.vix, afterVote: simResult.votes.vix });
     }
-    if (inputs.paydayWindow !== base.paydayWindow) {
-      list.push({ key: 'payday', label: 'Payday', beforeVal: paydayLabel(base.paydayWindow), afterVal: paydayLabel(inputs.paydayWindow), beforeVote: scenario.votes.payday, afterVote: simResult.votes.payday });
+    if (Math.abs(inputs.volatilityRatio - base.volatilityRatio) >= 0.02) {
+      list.push({ key: 'volatility', label: 'Volatility Ratio', beforeVal: `${base.volatilityRatio.toFixed(2)}×`, afterVal: `${inputs.volatilityRatio.toFixed(2)}×`, beforeVote: scenario.votes.volatility, afterVote: simResult.votes.volatility });
     }
     return list;
   }, [scenario, simResult, inputs]);
@@ -399,10 +398,10 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
                     <div className="pt-4 border-t border-[#222832] space-y-3">
                       <h3 className="text-sm font-semibold text-[#F8FAFC]">Reason for each vote (from Python engine)</h3>
                       <ul className="divide-y divide-[#1D232C]">
-                        {(['trend', 'momentum', 'rsi', 'vix', 'payday'] as FactorKey[]).map((key) => (
+                        {(['trend', 'momentum', 'rsi', 'vix', 'volatility'] as FactorKey[]).map((key) => (
                           <li key={key} className="py-2.5 first:pt-0 last:pb-0">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs sm:text-sm font-medium text-[#F8FAFC] capitalize">{key}</span>
+                              <span className="text-xs sm:text-sm font-medium text-[#F8FAFC] capitalize">{key === 'volatility' ? 'Volatility Ratio' : key}</span>
                               <VoteCell vote={simResult.votes[key]} compact />
                             </div>
                             <p className="mt-1 text-xs text-[#94A3B8] leading-relaxed">{simResult.explanations[key]}</p>
@@ -515,35 +514,16 @@ export function LearnView({ tickers, initialTicker = 'AAPL', initialDate, resetT
               <input id="slider-vix" type="range" min={9} max={85} step={0.2} value={inputs.vixValue} onChange={(e) => setInputs((p) => ({ ...p, vixValue: Number(e.target.value) }))} className="factor-slider" />
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-[#F8FAFC]">Payday window (custom factor)</span>
-                {isRevealed && simResult && <VoteCell vote={simResult.votes.payday} compact />}
+                <label htmlFor="slider-volatility" className="text-sm font-medium text-[#F8FAFC]">Volatility Ratio (20d / 60d)</label>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono tabular-nums text-xs text-[#CBD5E1]">{inputs.volatilityRatio.toFixed(2)}×</span>
+                  {isRevealed && simResult && <VoteCell vote={simResult.votes.volatility} compact />}
+                </div>
               </div>
-              <p className="text-xs text-[#64748B]">Mid-month (13th–16th) or month-end (28th–3rd) votes +1.</p>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { id: 'inflow', label: 'Payday (+1)', hint: '13–16th / 28–3rd' },
-                    { id: 'neutral', label: 'Regular (0)', hint: 'Other days' },
-                  ] as { id: PaydayState; label: string; hint: string }[]
-                ).map((opt) => {
-                  const active = inputs.paydayWindow === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setInputs((p) => ({ ...p, paydayWindow: opt.id }))}
-                      className={`py-2 px-3 rounded-md border text-center cursor-pointer transition-colors ${
-                        active ? 'bg-[#1A2029] border-[#3B82F6] text-[#F8FAFC]' : 'bg-[#0F1216] border-[#262C36] text-[#94A3B8]'
-                      }`}
-                    >
-                      <div className="text-xs font-semibold">{opt.label}</div>
-                      <div className="text-[10px] text-[#64748B]">{opt.hint}</div>
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="text-xs text-[#64748B]">&lt; 0.85× calmer (+1) · &gt; 1.25× wilder (-1)</p>
+              <input id="slider-volatility" type="range" min={0.4} max={2.0} step={0.01} value={inputs.volatilityRatio} onChange={(e) => setInputs((p) => ({ ...p, volatilityRatio: Number(e.target.value) }))} className="factor-slider" />
             </div>
           </aside>
         </div>

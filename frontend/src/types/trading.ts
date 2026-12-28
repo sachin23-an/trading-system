@@ -2,9 +2,7 @@ export type Vote = -1 | 0 | 1;
 
 export type Decision = 'BUY' | 'WAIT' | 'SELL';
 
-export type FactorKey = 'trend' | 'momentum' | 'rsi' | 'vix' | 'payday';
-
-export type PaydayState = 'inflow' | 'neutral';
+export type FactorKey = 'trend' | 'momentum' | 'rsi' | 'vix' | 'volatility';
 
 export interface FactorInputs {
   /** % difference between current price and 200-day average */
@@ -15,8 +13,8 @@ export interface FactorInputs {
   rsiValue: number;
   /** CBOE VIX fear index value */
   vixValue: number;
-  /** Payday calendar window: inflow (+1) on 13-16th or 28th-3rd, else neutral (0) */
-  paydayWindow: PaydayState;
+  /** Stock Volatility Ratio: 20-day daily std / 60-day daily std */
+  volatilityRatio: number;
 }
 
 export interface FactorVoteDetail {
@@ -34,7 +32,7 @@ export interface FactorVotes {
   momentum: Vote;
   rsi: Vote;
   vix: Vote;
-  payday: Vote;
+  volatility: Vote;
 }
 
 export interface StockDecisionRow {
@@ -63,6 +61,10 @@ export interface RulesConfig {
   rsi_high: number;
   vix_calm: number;
   vix_fear: number;
+  vol_short_days: number;
+  vol_long_days: number;
+  vol_calm: number;
+  vol_wild: number;
   buy_score: number;
   sell_score: number;
   stop_atr: number;
@@ -78,7 +80,6 @@ export interface DecisionsApiResponse {
   vix: number;
   spy_close: number;
   spy_change_pct: number;
-  payday_active: boolean;
   rules: RulesConfig;
   stocks: StockDecisionRow[];
 }

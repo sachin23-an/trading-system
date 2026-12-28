@@ -22,10 +22,14 @@ RSI_LOW = 35
 RSI_HIGH = 70
 VIX_CALM = 20
 VIX_FEAR = 30
+VOL_SHORT_DAYS = 20           # recent stock swings (~1 month)
+VOL_LONG_DAYS = 60            # normal stock swings (~3 months)
+VOL_CALM = 0.85               # calmer than usual votes +1
+VOL_WILD = 1.25               # wilder than usual votes -1
 
 # ---------- Decision ----------
-FACTORS = ["trend", "momentum", "rsi", "vix", "payday"]
-WEIGHTS = {"trend": 1, "momentum": 1, "rsi": 1, "vix": 1, "payday": 1}
+FACTORS = ["trend", "momentum", "rsi", "vix", "volatility"]
+WEIGHTS = {"trend": 1, "momentum": 1, "rsi": 1, "vix": 1, "volatility": 1}
 BUY_SCORE = 3
 SELL_SCORE = -1
 

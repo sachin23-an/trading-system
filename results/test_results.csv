@@ -1,13 +1,13 @@
 Unseen test years,Rules,ML,"Same 10 stocks, hold","SPY, hold"
-Total return %,58.8,32.6,145.2,102.2
-Return per year %,12.3,7.4,25.3,19.4
-Sharpe,1.25,0.93,1.77,1.24
-Largest drawdown %,-10.9,-11.1,-14.8,-18.8
-Average money invested %,75.0,55.0,100.0,100.0
-Average month %,1.01,0.61,1.95,1.54
-Months that hit target %,48.0,42.0,62.0,58.0
-Trades,45.0,149.0,,
-Win rate %,44.0,45.0,,
-Average win $,4239.0,1291.0,,
-Average loss $,-1039.0,-657.0,,
-"Worst trade, % of account",-1.41,-1.39,,
+Total return %,41.2,33.4,145.2,102.2
+Return per year %,9.1,7.5,25.3,19.4
+Sharpe,0.95,0.95,1.77,1.24
+Largest drawdown %,-11.0,-9.4,-14.8,-18.8
+Average money invested %,73.0,55.0,100.0,100.0
+Average month %,0.76,0.63,1.95,1.54
+Months that hit target %,46.0,46.0,62.0,58.0
+Trades,49.0,152.0,,
+Win rate %,39.0,52.0,,
+Average win $,3846.0,1081.0,,
+Average loss $,-1064.0,-713.0,,
+"Worst trade, % of account",-1.08,-1.26,,

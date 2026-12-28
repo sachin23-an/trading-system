@@ -22,9 +22,9 @@ New data will change the results slightly.
 
 | | Our system | Same 10 stocks, hold | SPY, hold |
 |---|---|---|---|
-| Return per year | 12.3% | 25.3% | 19.4% |
-| Largest drawdown | -10.9% | -14.8% | -18.8% |
-| Sharpe | 1.25 | 1.77 | 1.24 |
+| Return per year | 9.1% | 25.3% | 19.4% |
+| Largest drawdown | -11.0% | -14.8% | -18.8% |
+| Sharpe | 0.95 | 1.77 | 1.24 |
 
 The system made money with smaller falls, but it earned less than simply holding.
 

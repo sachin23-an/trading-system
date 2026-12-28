@@ -9,7 +9,7 @@ interface GuideViewProps {
   onOpenApiModal: () => void;
 }
 
-const FACTOR_ORDER: FactorKey[] = ['trend', 'momentum', 'rsi', 'vix', 'payday'];
+const FACTOR_ORDER: FactorKey[] = ['trend', 'momentum', 'rsi', 'vix', 'volatility'];
 
 export function GuideView({ onOpenLearn, onOpenApiModal }: GuideViewProps) {
   return (
