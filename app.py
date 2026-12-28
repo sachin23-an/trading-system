@@ -151,7 +151,7 @@ def build_backtest_payload(loaded_tables, loaded_market):
         return float(row[col_idx])
 
     headline = {
-        "periodLabel": f"{config.TEST_START[:4]} – {str(df_rules['date'].iloc[-1].date())} (unseen data)",
+        "periodLabel": f"{config.TEST_START[:4]} – {str(df_rules['date'].iloc[-1].date())} (test years)",
         "startCapital": int(config.START_MONEY),
         "systemAnnualReturnPct": num("Return per year %", 1),
         "systemTotalReturnPct": num("Total return %", 1),

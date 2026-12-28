@@ -397,7 +397,9 @@ export function BacktestView({ onOpenApiModal }: BacktestViewProps) {
               <thead>
                 <tr className="bg-[#0F1216] border-b border-[#222832] text-[#94A3B8]">
                   {data.comparison.columns.map((col, idx) => (
-                    <th key={col} className={`py-2.5 px-3 whitespace-nowrap ${idx === 1 ? 'text-[#60A5FA] bg-[#131B26]' : ''}`}>{col}</th>
+                    <th key={col} className={`py-2.5 px-3 whitespace-nowrap ${idx === 1 ? 'text-[#60A5FA] bg-[#131B26]' : ''}`}>
+                      {col === 'Unseen test years' ? 'Test years' : col}
+                    </th>
                   ))}
                 </tr>
               </thead>
